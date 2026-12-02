@@ -35,10 +35,10 @@
 - [x] Run `tsc --noEmit` and `eslint .`, commit Phase 4
 
 ## Phase 5: Contact, 404, SEO (`/contact`, `/not-found`, metadata)
-- [ ] Build `/contact` with large copyable email, magnetic social links (suppressed cleanly when `TODO`), conditional form, live `Asia/Kolkata` clock, location label
-- [ ] Build on-brand `/not-found` with return link
-- [ ] Add per-page metadata, `app/opengraph-image.tsx`, `app/icon.tsx`, `app/apple-icon.tsx`, `app/sitemap.ts`, `app/robots.ts`, JSON-LD `Person` schema
-- [ ] Run `tsc --noEmit`, `eslint .`, `next build`, commit Phase 5
+- [x] Build `/contact` with large copyable email, magnetic social links (suppressed cleanly when `TODO`), conditional form, live `Asia/Kolkata` clock, location label
+- [x] Build on-brand `/not-found` with return link
+- [x] Add per-page metadata, `app/opengraph-image.tsx`, `app/icon.tsx`, `app/apple-icon.tsx`, `app/sitemap.ts`, `app/robots.ts`, JSON-LD `Person` schema
+- [x] Run `tsc --noEmit`, `eslint .`, `next build`, commit Phase 5
 
 ## Phase 6: Impeccable Refinement Passes
 - [ ] Execute `typeset`, `layout`, `animate`, `adapt`, `harden`, `optimize`, `audit`, `critique`, `polish` in strict sequence with `impeccable detect` and fixes committed per step
