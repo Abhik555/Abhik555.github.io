@@ -54,7 +54,7 @@ export function Preloader() {
     gsap.killTweensOf(overlay);
     gsap.to(overlay, {
       clipPath: "inset(0% 0% 100% 0%)",
-      duration: 0.45,
+      duration: 0.3,
       ease: MOTION_EASE.transition,
       onComplete: () => {
         start();
@@ -73,8 +73,8 @@ export function Preloader() {
 
       stop();
 
-      const skipTimer = window.setTimeout(() => setShowSkip(true), 600);
-      const hardCap = window.setTimeout(() => dismiss(), 2150);
+      const skipTimer = window.setTimeout(() => setShowSkip(true), 250);
+      const hardCap = window.setTimeout(() => dismiss(), 1100);
 
       const counter = { val: 0 };
       const tl = gsap.timeline({
@@ -90,7 +90,7 @@ export function Preloader() {
           lossPath,
           {
             drawSVG: "100%",
-            duration: 1.25,
+            duration: 0.56,
             ease: MOTION_EASE.expo,
           },
           0
@@ -101,7 +101,7 @@ export function Preloader() {
         counter,
         {
           val: 100,
-          duration: 1.25,
+          duration: 0.56,
           ease: "power2.out",
           onUpdate: () => {
             const n = Math.round(counter.val);
@@ -111,7 +111,7 @@ export function Preloader() {
         0
       );
 
-      tl.to({}, { duration: 0.18 });
+      tl.to({}, { duration: 0.05 });
 
       return () => {
         window.clearTimeout(skipTimer);

@@ -115,16 +115,16 @@ export function HomeHero() {
   return (
     <section
       ref={sectionRef}
-      className="surface-ink relative min-h-[calc(100svh-4.5rem)] flex flex-col justify-between py-12 sm:py-16 lg:py-20 border-b border-[var(--ink-border)] overflow-hidden"
+      className="surface-ink relative min-h-[calc(100svh-4.5rem)] flex flex-col justify-between py-8 sm:py-14 lg:py-16 border-b border-[var(--ink-border)] overflow-hidden"
     >
       <GradientFieldCanvas />
 
-      <div className="container-grid relative z-10 flex items-center justify-between text-xs font-mono-tabular tracking-[0.14em] uppercase text-[var(--ink-muted)]">
+      <div className="container-grid relative z-10 flex items-center justify-between gap-4 text-xs font-mono-tabular tracking-[0.14em] uppercase text-[var(--ink-muted)]">
         <span>00 · INDEX</span>
-        <span>{SITE_CONFIG.gradLine}</span>
+        <span className="text-right">{SITE_CONFIG.gradLine}</span>
       </div>
 
-      <div className="container-grid relative z-10 my-auto py-10 sm:py-14">
+      <div className="container-grid relative z-10 my-auto py-6 sm:py-10">
         <h1
           ref={headingRef}
           tabIndex={-1}
@@ -134,8 +134,8 @@ export function HomeHero() {
           {SITE_CONFIG.name}
         </h1>
 
-        <div className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-          <div className="lg:col-span-7 flex flex-col gap-3" data-hero-reveal>
+        <div className="mt-6 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-end">
+          <div className="lg:col-span-7 flex flex-col gap-2.5 sm:gap-3" data-hero-reveal>
             <p className="font-display text-xl sm:text-2xl lg:text-3xl font-medium tracking-tight text-[var(--ink-fg)]">
               {SITE_CONFIG.roleLine}
             </p>
@@ -152,6 +152,7 @@ export function HomeHero() {
               href={SITE_CONFIG.resumeHref}
               download
               variant="primary"
+              data-hero-resume
             >
               <span>Download résumé</span>
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />

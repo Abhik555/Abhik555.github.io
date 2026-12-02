@@ -32,7 +32,7 @@ export function AboutTeaser() {
 
           gsap.fromTo(
             wordEls,
-            { opacity: 0.28 },
+            { opacity: 0.56 },
             {
               opacity: 1,
               stagger: 0.04,
@@ -65,9 +65,9 @@ export function AboutTeaser() {
           >
             About
           </h2>
-          <span className="font-mono-tabular text-xs uppercase tracking-[0.14em] text-[var(--accent)]">
-            03 · BACKGROUND
-          </span>
+          <p className="text-sm text-[var(--ink-muted)] max-w-[30ch] leading-relaxed">
+            Bennett University · B.Tech CSE (Artificial Intelligence)
+          </p>
         </div>
 
         <div className="lg:col-span-8 flex flex-col gap-8">

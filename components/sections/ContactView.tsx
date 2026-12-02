@@ -82,9 +82,6 @@ export function ContactView() {
     <>
       <section className="surface-ink py-16 sm:py-24 border-b border-[var(--ink-border)]">
         <div className="container-grid">
-          <div className="font-mono-tabular text-xs uppercase tracking-[0.14em] text-[var(--accent)] mb-4">
-            04 · CONTACT
-          </div>
           <h1
             tabIndex={-1}
             className="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight focus:outline-none"

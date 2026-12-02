@@ -146,7 +146,7 @@ export function SelectedWork({ projects }: SelectedWorkProps) {
                     {project.stack.map((tech) => (
                       <span
                         key={tech}
-                        className="px-3 py-1 rounded-full border border-[var(--ink-border)] font-mono-tabular text-xs text-[var(--ink-fg)]"
+                        className="px-3 py-1 rounded-full border border-[var(--ink-border)] text-xs font-medium text-[var(--ink-fg)]"
                       >
                         {tech}
                       </span>

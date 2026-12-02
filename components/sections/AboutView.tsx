@@ -23,9 +23,6 @@ export function AboutView({ hasPortrait }: AboutViewProps) {
       <section className="surface-ink py-16 sm:py-24 border-b border-[var(--ink-border)]">
         <div className="container-grid grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-7 flex flex-col gap-6">
-            <div className="font-mono-tabular text-xs uppercase tracking-[0.14em] text-[var(--accent)]">
-              03 · ABOUT
-            </div>
             <h1
               tabIndex={-1}
               className="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight focus:outline-none"
@@ -179,12 +176,9 @@ export function AboutView({ hasPortrait }: AboutViewProps) {
       >
         <div className="container-grid grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7">
-            <span className="font-mono-tabular text-xs uppercase tracking-[0.14em] text-[var(--accent)]">
-              NEXT ROLE
-            </span>
             <h2
               id="looking-for-heading"
-              className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-tight max-w-[22ch]"
+              className="font-display text-3xl sm:text-5xl font-bold tracking-tight max-w-[22ch]"
             >
               {SITE_CONFIG.availabilityLine}
             </h2>

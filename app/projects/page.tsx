@@ -21,9 +21,6 @@ export default function ProjectsPage() {
     <section className="surface-ink py-16 sm:py-24">
       <div className="container-grid">
         <div className="pb-12 sm:pb-16">
-          <div className="font-mono-tabular text-xs uppercase tracking-[0.14em] text-[var(--accent)] mb-4">
-            01 · PROJECTS INDEX
-          </div>
           <h1
             tabIndex={-1}
             className="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight focus:outline-none"

@@ -74,9 +74,6 @@ export function ExperienceView() {
       <section className="surface-ink py-16 sm:py-24 border-b border-[var(--ink-border)]">
         <div className="container-grid flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           <div>
-            <div className="font-mono-tabular text-xs uppercase tracking-[0.14em] text-[var(--accent)] mb-4">
-              02 · EXPERIENCE & CREDENTIALS
-            </div>
             <h1
               tabIndex={-1}
               className="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight focus:outline-none"
@@ -153,9 +150,9 @@ export function ExperienceView() {
                       )}
                     />
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 font-mono-tabular text-xs uppercase tracking-[0.14em] text-[var(--paper-muted)] mb-3">
-                      <span className="text-[var(--surface-accent)]">
-                        {entry.index} · {entry.kind === "education" ? "Education" : entry.end === "Present" ? "Current Role" : "Experience"}
+                    <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-[var(--paper-muted)] mb-3">
+                      <span className="font-mono-tabular uppercase tracking-[0.12em] text-[var(--surface-accent)]">
+                        {entry.index}
                       </span>
                       <div className="flex flex-wrap items-center gap-3">
                         {period && <span>{period}</span>}
@@ -196,7 +193,7 @@ export function ExperienceView() {
                         {entry.stack.map((tech) => (
                           <span
                             key={tech}
-                            className="px-3 py-1 rounded-full border border-[var(--paper-border)] font-mono-tabular text-xs text-[var(--paper-fg)]"
+                            className="px-3 py-1 rounded-full border border-[var(--paper-border)] text-xs font-medium text-[var(--paper-fg)]"
                           >
                             {tech}
                           </span>

@@ -41,7 +41,7 @@
 - [x] Run `tsc --noEmit`, `eslint .`, `next build`, commit Phase 5
 
 ## Phase 6: Impeccable Refinement Passes
-- [ ] Execute `typeset`, `layout`, `animate`, `adapt`, `harden`, `optimize`, `audit`, `critique`, `polish` in strict sequence with `impeccable detect` and fixes committed per step
+- [x] Execute `typeset`, `layout`, `animate`, `adapt`, `harden`, `optimize`, `audit`, `critique`, `polish` in strict sequence with `impeccable detect` and fixes committed per step
 
 ## Phase 7: Final Verification & Handoff
 - [ ] Run production server + browser pass across all routes at `1440px` and `390px` (preloader once, transitions, reduced motion, interactive states, no console errors)

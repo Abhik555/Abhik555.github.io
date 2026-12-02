@@ -117,20 +117,23 @@ export function CaseStudyView({
       {/* Hero */}
       <section className="surface-ink py-14 sm:py-20 border-b border-[var(--ink-border)]">
         <div className="container-grid">
-          <TransitionLink
-            href="/projects"
-            transitionIndex="01"
-            transitionLabel="Projects"
-            data-cursor="link"
-            className="inline-flex items-center gap-2 min-h-11 text-sm text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors mb-8"
-          >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>Back to projects index</span>
-          </TransitionLink>
-
-          <div className="flex flex-wrap items-center justify-between gap-4 font-mono-tabular text-xs uppercase tracking-[0.14em] text-[var(--ink-muted)] mb-4">
-            <span className="text-[var(--accent)]">ENTRY {project.index}</span>
-            <span>{project.dateLabel}</span>
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-[var(--ink-border)] text-xs text-[var(--ink-muted)]">
+            <TransitionLink
+              href="/projects"
+              transitionIndex="01"
+              transitionLabel="Projects"
+              data-cursor="link"
+              className="inline-flex items-center gap-2 min-h-11 text-sm text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <span>Back to projects index</span>
+            </TransitionLink>
+            <div className="flex items-center gap-4 font-mono-tabular">
+              <span className="text-[var(--accent)]">{project.index}</span>
+              <span className="font-sans text-sm text-[var(--ink-muted)]">
+                {project.dateLabel}
+              </span>
+            </div>
           </div>
 
           <h1
@@ -272,7 +275,7 @@ export function CaseStudyView({
               {project.stack.map((tech) => (
                 <span
                   key={tech}
-                  className="px-4 py-2 rounded-full border border-[var(--paper-border)] font-mono-tabular text-sm text-[var(--paper-fg)]"
+                  className="px-4 py-2 rounded-full border border-[var(--paper-border)] text-sm font-medium text-[var(--paper-fg)]"
                 >
                   {tech}
                 </span>
