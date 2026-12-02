@@ -24,10 +24,10 @@
 - [x] Run `tsc --noEmit` and `eslint .`, commit Phase 2
 
 ## Phase 3: Projects (`/projects` & `/projects/[slug]`)
-- [ ] Build `/projects` index with category filter chips (`All`, `Machine learning`, `Full-stack`, `Mobile`) using GSAP `Flip`
-- [ ] Fine-pointer floating preview following cursor with `gsap.quickTo` and clip-path reveal; touch tap-to-open inline cover
-- [ ] Build `/projects/[slug]` with `generateStaticParams` for all 4 projects, Flip/curtain cover entry, meta grid, narrative sections, asset slot fallback, and Next Project hover-preview footer
-- [ ] Run `tsc --noEmit` and `eslint .`, commit Phase 3
+- [x] Build `/projects` index with category filter chips (`All`, `Machine learning`, `Full-stack`, `Mobile`) using GSAP `Flip`
+- [x] Fine-pointer floating preview following cursor with `gsap.quickTo` and clip-path reveal; touch tap-to-open inline cover
+- [x] Build `/projects/[slug]` with `generateStaticParams` for all 4 projects, Flip/curtain cover entry, meta grid, narrative sections, asset slot fallback, and Next Project hover-preview footer
+- [x] Run `tsc --noEmit` and `eslint .`, commit Phase 3
 
 ## Phase 4: Experience & About (`/experience`, `/about`)
 - [ ] Build `/experience` with vertical scroll-scrubbed progress timeline (Appiness Interactive emphasized, EXTION INFOTECH, B.Tech), interactive certifications grid, one-shot stat count-ups (`9.8`, `4×`, `1st`), and résumé download
