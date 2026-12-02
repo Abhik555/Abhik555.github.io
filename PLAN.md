@@ -30,9 +30,9 @@
 - [x] Run `tsc --noEmit` and `eslint .`, commit Phase 3
 
 ## Phase 4: Experience & About (`/experience`, `/about`)
-- [ ] Build `/experience` with vertical scroll-scrubbed progress timeline (Appiness Interactive emphasized, EXTION INFOTECH, B.Tech), interactive certifications grid, one-shot stat count-ups (`9.8`, `4×`, `1st`), and résumé download
-- [ ] Build `/about` with 3-paragraph bio, portrait/monogram fallback, grouped interactive skill chips, and availability block
-- [ ] Run `tsc --noEmit` and `eslint .`, commit Phase 4
+- [x] Build `/experience` with vertical scroll-scrubbed progress timeline (Appiness Interactive emphasized, EXTION INFOTECH, B.Tech), interactive certifications grid, one-shot stat count-ups (`9.8`, `4×`, `1st`), and résumé download
+- [x] Build `/about` with 3-paragraph bio, portrait/monogram fallback, grouped interactive skill chips, and availability block
+- [x] Run `tsc --noEmit` and `eslint .`, commit Phase 4
 
 ## Phase 5: Contact, 404, SEO (`/contact`, `/not-found`, metadata)
 - [ ] Build `/contact` with large copyable email, magnetic social links (suppressed cleanly when `TODO`), conditional form, live `Asia/Kolkata` clock, location label
