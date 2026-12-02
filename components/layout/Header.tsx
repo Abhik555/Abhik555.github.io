@@ -2,19 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Command, Menu, Terminal } from "lucide-react";
-import { gsap } from "@/lib/gsap";
+import { ArrowUpRight, Command, Menu, Search } from "lucide-react";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { SITE_CONFIG } from "@/content/site";
 import { TransitionLink } from "@/components/motion/TransitionProvider";
 import { MenuOverlay } from "@/components/layout/MenuOverlay";
 import { useUtility } from "@/components/dev/UtilityCommandLayer";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
-
-function formatCwd(pathname: string): string {
-  if (!pathname || pathname === "/") return "~/";
-  return `~${pathname}`;
-}
 
 export function Header() {
   const pathname = usePathname();
@@ -23,7 +18,7 @@ export function Header() {
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
   const pillRef = useRef<HTMLSpanElement | null>(null);
-  const cwdRef = useRef<HTMLSpanElement | null>(null);
+  const scrollGaugeRef = useRef<HTMLDivElement | null>(null);
   const { openPalette } = useUtility();
 
   const movePillTo = useCallback(
@@ -33,7 +28,10 @@ export function Header() {
       if (!pill || !nav) return;
 
       if (!target) {
-        gsap.to(pill, { opacity: 0, duration: reducedMotion || immediate ? 0 : 0.18 });
+        gsap.to(pill, {
+          opacity: 0,
+          duration: reducedMotion || immediate ? 0 : 0.18,
+        });
         return;
       }
 
@@ -58,7 +56,7 @@ export function Header() {
     [reducedMotion]
   );
 
-  // Sync pill indicator & CLI cwd path on route change
+  // Sync active nav pill and continuous ScrollTrigger progress gauge
   useEffect(() => {
     const syncActive = () => {
       const activeEl = navRef.current?.querySelector<HTMLElement>(
@@ -70,50 +68,41 @@ export function Header() {
     syncActive();
     window.addEventListener("resize", syncActive);
 
-    if (cwdRef.current && !reducedMotion) {
-      gsap.to(cwdRef.current, {
-        duration: 0.34,
-        scrambleText: {
-          text: formatCwd(pathname),
-          chars: "01_/~",
-          speed: 0.9,
-        },
-      });
-    }
+    const gauge = scrollGaugeRef.current;
+    const st = gauge
+      ? ScrollTrigger.create({
+          start: 0,
+          end: "max",
+          onUpdate: (self) => {
+            gsap.set(gauge, { scaleX: self.progress });
+          },
+        })
+      : null;
 
     return () => {
       window.removeEventListener("resize", syncActive);
+      st?.kill();
     };
-  }, [pathname, movePillTo, reducedMotion]);
+  }, [pathname, movePillTo]);
 
   return (
     <>
-      <header className="header-glass sticky top-0 z-50 border-b border-[var(--ink-border)] bg-[var(--ink)]/92 backdrop-blur-md text-[var(--ink-fg)]">
+      <header className="header-glass sticky top-0 z-50 border-b border-[var(--ink-border)] bg-[var(--ink)]/92 backdrop-blur-md text-[var(--ink-fg)] relative">
         <div className="container-grid flex items-center justify-between h-16 sm:h-[4.5rem] gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <TransitionLink
-              href="/"
-              transitionIndex="00"
-              transitionLabel="Index"
-              className="inline-flex items-center gap-2.5 min-h-11 pr-1 group shrink-0"
-              data-cursor="link"
-            >
-              <span className="font-mono-tabular text-xs tracking-[0.16em] uppercase px-2 py-1 rounded border border-[var(--ink-border)] text-[var(--accent)] group-hover:border-[var(--accent)] group-hover:bg-[var(--accent)]/10 transition-colors">
-                {SITE_CONFIG.monogram}
-              </span>
-              <span className="font-display font-semibold tracking-tight text-base sm:text-lg whitespace-nowrap">
-                {SITE_CONFIG.name}
-              </span>
-            </TransitionLink>
-
-            <span
-              ref={cwdRef}
-              aria-hidden="true"
-              className="hidden sm:inline-flex items-center px-2 py-0.5 rounded bg-[var(--ink-elevated)] border border-[var(--ink-border)] font-mono-tabular text-xs text-[var(--ink-muted)] truncate max-w-[14rem]"
-            >
-              {formatCwd(pathname)}
+          <TransitionLink
+            href="/"
+            transitionIndex="00"
+            transitionLabel="Index"
+            className="inline-flex items-center gap-2.5 min-h-11 pr-1 group shrink-0"
+            data-cursor="link"
+          >
+            <span className="font-mono-tabular text-xs tracking-[0.16em] uppercase px-2 py-1 rounded border border-[var(--ink-border)] text-[var(--accent)] group-hover:border-[var(--accent)] group-hover:bg-[var(--accent)]/10 transition-colors">
+              {SITE_CONFIG.monogram}
             </span>
-          </div>
+            <span className="font-display font-semibold tracking-tight text-base sm:text-lg whitespace-nowrap">
+              {SITE_CONFIG.name}
+            </span>
+          </TransitionLink>
 
           <nav
             ref={navRef}
@@ -153,7 +142,11 @@ export function Header() {
                           {
                             opacity: 1,
                             duration: 0.25,
-                            scrambleText: { text: item.index, chars: "0123456789#", speed: 1 },
+                            scrambleText: {
+                              text: item.index,
+                              chars: "0123456789#",
+                              speed: 1,
+                            },
                           }
                         );
                       }
@@ -183,13 +176,15 @@ export function Header() {
             <button
               type="button"
               onClick={openPalette}
-              aria-label="Open command palette (Ctrl or Cmd + K)"
+              aria-label="Open quick jump palette (Ctrl or Cmd + K)"
               data-cursor="link"
-              className="inline-flex items-center gap-1.5 min-h-11 px-3 sm:px-3.5 rounded-full border border-[var(--ink-border)] text-xs font-mono-tabular text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[colors,transform] duration-150 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 min-h-11 min-w-11 px-3 sm:px-3.5 rounded-full border border-[var(--ink-border)] text-xs text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--ink-fg)] active:scale-[0.98] transition-[colors,transform] duration-150 cursor-pointer"
             >
-              <Terminal className="w-3.5 h-3.5 sm:hidden text-[var(--accent)]" aria-hidden="true" />
-              <Command className="hidden sm:inline w-3.5 h-3.5" aria-hidden="true" />
-              <span>K</span>
+              <Search className="w-4 h-4 text-[var(--accent)] shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline-flex items-center gap-1 font-mono-tabular leading-none">
+                <Command className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>K</span>
+              </span>
             </button>
 
             <a
@@ -211,7 +206,7 @@ export function Header() {
               onClick={() => setMenuOpen(true)}
               aria-expanded={menuOpen}
               aria-controls="mobile-nav-overlay"
-              aria-label="Open navigation menu"
+              aria-label="Index navigation menu"
               data-cursor="link"
               className="lg:hidden inline-flex items-center gap-2 min-h-11 min-w-11 px-3.5 rounded-full border border-[var(--ink-border)] text-sm font-medium hover:border-[var(--accent)] active:scale-[0.98] transition-[colors,transform] duration-150 cursor-pointer"
             >
@@ -222,6 +217,14 @@ export function Header() {
             </button>
           </div>
         </div>
+
+        {/* Continuous ScrollTrigger hairline progress gauge */}
+        <div
+          ref={scrollGaugeRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-[var(--accent)]/85"
+          style={{ transform: "scaleX(0)" }}
+        />
       </header>
 
       <MenuOverlay

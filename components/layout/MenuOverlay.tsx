@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { usePathname } from "next/navigation";
 import { useGSAP } from "@gsap/react";
-import { ArrowUpRight, Grid3x3, Sparkles, Terminal, X } from "lucide-react";
+import { ArrowUpRight, Grid3x3, Search, Sparkles, X } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { MOTION_DURATION, MOTION_EASE, MOTION_STAGGER } from "@/lib/motion";
 import { SITE_CONFIG } from "@/content/site";
@@ -133,8 +133,7 @@ export function MenuOverlay({ open, onClose, returnFocusRef }: MenuOverlayProps)
     >
       <div className="flex items-center justify-between">
         <span className="inline-flex items-center gap-2 font-mono-tabular text-xs tracking-[0.16em] uppercase text-[var(--ink-muted)]">
-          <Terminal className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
-          <span>{SITE_CONFIG.monogram} · CLI NAV</span>
+          <span>{SITE_CONFIG.monogram} · INDEX NAVIGATION</span>
         </span>
         <button
           ref={closeBtnRef}
@@ -166,7 +165,7 @@ export function MenuOverlay({ open, onClose, returnFocusRef }: MenuOverlayProps)
             </span>
           </div>
           <span className="font-mono-tabular text-xs text-[var(--ink-muted)]">
-            cd ~/
+            00
           </span>
         </TransitionLink>
 
@@ -192,9 +191,7 @@ export function MenuOverlay({ open, onClose, returnFocusRef }: MenuOverlayProps)
                   {item.label}
                 </span>
               </div>
-              <span className="font-mono-tabular text-xs text-[var(--ink-muted)]">
-                cd ~{item.href}
-              </span>
+              <ArrowUpRight className="w-4 h-4 text-[var(--ink-muted)]" aria-hidden="true" />
             </TransitionLink>
           );
         })}
@@ -208,10 +205,10 @@ export function MenuOverlay({ open, onClose, returnFocusRef }: MenuOverlayProps)
               animateAndClose();
               window.setTimeout(openPalette, 240);
             }}
-            className="inline-flex items-center gap-2 min-h-11 px-3.5 rounded-full border border-[var(--ink-border)] font-mono-tabular text-xs text-[var(--ink-fg)] hover:border-[var(--accent)] active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-11 px-3.5 rounded-full border border-[var(--ink-border)] text-xs text-[var(--ink-fg)] hover:border-[var(--accent)] active:scale-95 cursor-pointer"
           >
-            <Terminal className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
-            <span>⌘K Palette</span>
+            <Search className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
+            <span>Quick Jump</span>
           </button>
           <button
             type="button"

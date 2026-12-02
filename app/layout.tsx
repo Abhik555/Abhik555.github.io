@@ -5,6 +5,7 @@ import { SITE_CONFIG } from "@/content/site";
 import { ScrollProvider } from "@/components/motion/ScrollProvider";
 import { TransitionHost } from "@/components/motion/TransitionProvider";
 import { UtilityCommandLayer } from "@/components/dev/UtilityCommandLayer";
+import { WarpingShaderBackdrop } from "@/components/motion/WarpingShaderBackdrop";
 import { Preloader } from "@/components/motion/Preloader";
 import { Cursor } from "@/components/motion/Cursor";
 import { SkipLink } from "@/components/layout/SkipLink";
@@ -66,13 +67,14 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <ScrollProvider>
+          <WarpingShaderBackdrop />
           <TransitionHost>
             <UtilityCommandLayer>
               <SkipLink />
               <Preloader />
               <Cursor />
               <Header />
-              <main id="main-content" className="flex-1">
+              <main id="main-content" className="relative z-10 flex-1">
                 {children}
               </main>
               <Footer />

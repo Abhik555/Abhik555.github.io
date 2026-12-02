@@ -7,7 +7,10 @@ export function Footer() {
   const activeSocials = SITE_CONFIG.socials.filter((s) => isRealUrl(s.href));
 
   return (
-    <footer className="surface-ink border-t border-[var(--ink-border)] pt-14 sm:pt-16 pb-[max(5.5rem,env(safe-area-inset-bottom))]">
+    <footer
+      data-shader-surface="ink"
+      className="surface-ink-stage relative z-10 border-t border-[var(--ink-border)] pt-14 sm:pt-16 pb-[max(3.5rem,env(safe-area-inset-bottom))]"
+    >
       <div className="container-grid grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
         <div className="md:col-span-5 flex flex-col gap-3">
           <div className="flex items-center gap-3">

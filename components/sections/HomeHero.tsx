@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
-import { ArrowUpRight, Sparkles, Terminal } from "lucide-react";
+import { ArrowUpRight, Sparkles } from "lucide-react";
 import { gsap, SplitText } from "@/lib/gsap";
 import {
   MOTION_DURATION,
@@ -12,25 +12,29 @@ import {
   MOTION_STAGGER,
 } from "@/lib/motion";
 import { SITE_CONFIG } from "@/content/site";
-import { PROFILE_CONTENT } from "@/content/profile";
 import {
   GradientFieldCanvas,
   type FieldMode,
 } from "@/components/motion/GradientFieldCanvas";
 import { MagneticButton } from "@/components/ui/MagneticButton";
-import { TransitionLink } from "@/components/motion/TransitionProvider";
 import { useUtility } from "@/components/dev/UtilityCommandLayer";
 import { useIsFinePointer } from "@/hooks/useIsFinePointer";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { cn } from "@/lib/utils";
+
+const FIELD_MODES: { id: FieldMode; label: string }[] = [
+  { id: "attract", label: "Attract" },
+  { id: "repel", label: "Repel" },
+  { id: "vortex", label: "Vortex" },
+];
 
 export function HomeHero() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const roleRef = useRef<HTMLParagraphElement | null>(null);
-  const cliReadoutRef = useRef<HTMLDivElement | null>(null);
+  const charsRef = useRef<HTMLElement[]>([]);
 
-  const { openPalette, triggerSparkBurst, toggleMatrix, matrixActive } =
-    useUtility();
+  const { triggerSparkBurst } = useUtility();
   const isFine = useIsFinePointer();
   const reducedMotion = useReducedMotion();
 
@@ -40,7 +44,6 @@ export function HomeHero() {
     y: number;
     id: number;
   } | null>(null);
-  const [coords, setCoords] = useState({ x: 720, y: 410 });
   const pulseCounterRef = useRef(0);
 
   useGSAP(
@@ -56,110 +59,110 @@ export function HomeHero() {
           mobile: MOTION_MEDIA.mobile,
           reduce: MOTION_MEDIA.reduceMotion,
         },
-        (ctx) => {
-          const { desktop, reduce } = ctx.conditions ?? {};
-          if (reduce) return;
+        (context) => {
+          const { reduce, desktop } = context.conditions ?? {};
+          const reveals = section.querySelectorAll("[data-hero-reveal]");
 
-          let split: SplitText | null = null;
-          let cancelled = false;
-          const charListeners: Array<() => void> = [];
-
-          const attachCharToys = (chars: Element[]) => {
-            if (!desktop) return;
-            chars.forEach((ch) => {
-              const el = ch as HTMLElement;
-              const onEnter = () => {
-                gsap.to(el, {
-                  y: -14,
-                  rotate: gsap.utils.random(-7, 7),
-                  color: "oklch(0.67 0.20 38)",
-                  duration: 0.24,
-                  ease: MOTION_EASE.expo,
-                });
-              };
-              const onLeave = () => {
-                gsap.to(el, {
-                  y: 0,
-                  rotate: 0,
-                  color: "oklch(0.95 0.012 95)",
-                  duration: 0.5,
-                  ease: "elastic.out(1, 0.5)",
-                  clearProps: "color",
-                });
-              };
-              el.addEventListener("pointerenter", onEnter);
-              el.addEventListener("pointerleave", onLeave);
-              charListeners.push(() => {
-                el.removeEventListener("pointerenter", onEnter);
-                el.removeEventListener("pointerleave", onLeave);
-              });
-            });
-          };
-
-          const playEntrance = () => {
-            if (cancelled || !headingRef.current) return;
-            document.fonts.ready.then(() => {
-              if (cancelled || !headingRef.current) return;
-
-              split?.revert();
-              charListeners.splice(0).forEach((fn) => fn());
-
-              split = SplitText.create(headingRef.current, {
-                type: "chars,words",
-                mask: "chars",
-                autoSplit: true,
-                onSplit(self) {
-                  self.chars.forEach((ch) => {
-                    ch.setAttribute("aria-hidden", "true");
-                  });
-                  attachCharToys(self.chars);
-                  return gsap.from(self.chars, {
-                    yPercent: 110,
-                    duration: MOTION_DURATION.base,
-                    ease: MOTION_EASE.expo,
-                    stagger: 0.025,
-                    clearProps: "transform",
-                  });
-                },
-              });
-            });
-
-            const details = section.querySelectorAll("[data-hero-reveal]");
-            if (details.length > 0) {
-              gsap.from(details, {
-                y: MOTION_OFFSET.riseSm,
-                opacity: 0,
-                duration: MOTION_DURATION.base,
-                ease: MOTION_EASE.expo,
-                stagger: MOTION_STAGGER.base,
-                delay: 0.12,
-                clearProps: "transform,opacity",
-              });
-            }
-
-            if (roleRef.current) {
-              gsap.to(roleRef.current, {
-                duration: 0.42,
-                delay: 0.08,
-                scrambleText: {
-                  text: SITE_CONFIG.roleLine,
-                  chars: "01_/<>{}",
-                  speed: 0.9,
-                },
-              });
-            }
-          };
-
-          let preloaderActive = false;
-          try {
-            preloaderActive = !window.sessionStorage.getItem(
-              "ag_index_preloader_seen"
-            );
-          } catch {
-            preloaderActive = false;
+          if (reduce) {
+            gsap.set(heading, { opacity: 1, y: 0 });
+            gsap.set(reveals, { opacity: 1, y: 0 });
+            return;
           }
 
-          if (preloaderActive) {
+          let split: SplitText | undefined;
+          let cancelled = false;
+          const charCleanups: Array<() => void> = [];
+
+          const playEntrance = () => {
+            if (cancelled) return;
+            split = SplitText.create(heading, {
+              type: "chars,words",
+              aria: "none",
+            });
+            charsRef.current = split.chars as HTMLElement[];
+
+            if (desktop && split.chars.length > 0) {
+              split.chars.forEach((ch) => {
+                const el = ch as HTMLElement;
+                el.style.display = "inline-block";
+                el.style.willChange = "transform";
+
+                const onEnter = () => {
+                  gsap.killTweensOf(el);
+                  gsap
+                    .timeline()
+                    .to(el, {
+                      y: gsap.utils.random(-18, -10),
+                      rotation: gsap.utils.random(-8, 8),
+                      scale: 1.09,
+                      color: "oklch(0.67 0.20 38)",
+                      duration: 0.2,
+                      ease: "power2.out",
+                    })
+                    .to(el, {
+                      y: 0,
+                      rotation: 0,
+                      scale: 1,
+                      color: "oklch(0.95 0.012 95)",
+                      duration: 0.65,
+                      ease: "elastic.out(1, 0.42)",
+                    });
+                };
+
+                el.addEventListener("pointerenter", onEnter);
+                charCleanups.push(() =>
+                  el.removeEventListener("pointerenter", onEnter)
+                );
+              });
+            }
+
+            const tl = gsap.timeline({ defaults: { ease: MOTION_EASE.expo } });
+            tl.fromTo(
+              split.chars,
+              { yPercent: 32, opacity: 0, rotateX: -18 },
+              {
+                yPercent: 0,
+                opacity: 1,
+                rotateX: 0,
+                duration: MOTION_DURATION.base,
+                stagger: MOTION_STAGGER.tight,
+                clearProps: "transform",
+              }
+            ).fromTo(
+              reveals,
+              { y: MOTION_OFFSET.riseSm, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: MOTION_DURATION.base,
+                stagger: MOTION_STAGGER.base,
+                clearProps: "transform,opacity",
+              },
+              "-=0.45"
+            );
+
+            if (roleRef.current) {
+              gsap.fromTo(
+                roleRef.current,
+                { opacity: 0.75 },
+                {
+                  opacity: 1,
+                  duration: 0.5,
+                  delay: 0.14,
+                  scrambleText: {
+                    text: SITE_CONFIG.roleLine,
+                    chars: "01_/<>{}",
+                    speed: 0.85,
+                  },
+                }
+              );
+            }
+          };
+
+          const preloaderDone =
+            document.documentElement.dataset.preloaderDone === "1";
+
+          if (!preloaderDone) {
             const onDone = () => {
               window.removeEventListener("ag:preloader-done", onDone);
               playEntrance();
@@ -168,7 +171,7 @@ export function HomeHero() {
             return () => {
               cancelled = true;
               window.removeEventListener("ag:preloader-done", onDone);
-              charListeners.forEach((fn) => fn());
+              charCleanups.forEach((fn) => fn());
               split?.revert();
             };
           }
@@ -177,7 +180,7 @@ export function HomeHero() {
 
           return () => {
             cancelled = true;
-            charListeners.forEach((fn) => fn());
+            charCleanups.forEach((fn) => fn());
             split?.revert();
           };
         }
@@ -186,21 +189,41 @@ export function HomeHero() {
     { scope: sectionRef }
   );
 
+  const triggerHeadlineWave = () => {
+    if (reducedMotion || charsRef.current.length === 0) return;
+    gsap.fromTo(
+      charsRef.current,
+      { y: 0, color: "oklch(0.67 0.20 38)" },
+      {
+        y: -14,
+        color: "oklch(0.95 0.012 95)",
+        duration: 0.22,
+        stagger: { each: 0.025, from: "center", yoyo: true, repeat: 1 },
+        ease: "power2.out",
+      }
+    );
+  };
+
   const handleSectionClick = (e: React.MouseEvent<HTMLElement>) => {
     if ((e.target as HTMLElement).closest("a, button")) return;
     pulseCounterRef.current += 1;
     setPulseSignal({ x: e.clientX, y: e.clientY, id: pulseCounterRef.current });
+    window.dispatchEvent(
+      new CustomEvent("ag:shader-pulse", {
+        detail: { x: e.clientX, y: e.clientY },
+      })
+    );
+    if (isFine && !reducedMotion) {
+      triggerSparkBurst(e.clientX, e.clientY);
+    }
   };
 
   return (
     <section
       ref={sectionRef}
+      data-shader-surface="ink"
       onClick={handleSectionClick}
-      onPointerMove={(e) => {
-        if (!isFine || reducedMotion) return;
-        setCoords({ x: Math.round(e.clientX), y: Math.round(e.clientY) });
-      }}
-      className="surface-ink relative min-h-[calc(100svh-4.5rem)] flex flex-col justify-between py-8 sm:py-12 lg:py-14 border-b border-[var(--ink-border)] overflow-hidden"
+      className="surface-ink-stage perspective-stage relative min-h-[calc(100svh-4.5rem)] flex flex-col justify-between py-8 sm:py-12 lg:py-14 border-b border-[var(--ink-border)] overflow-hidden"
     >
       <GradientFieldCanvas mode={fieldMode} pulseSignal={pulseSignal} />
 
@@ -210,194 +233,127 @@ export function HomeHero() {
             aria-hidden="true"
             className="w-2 h-2 rounded-full bg-[var(--accent)]"
           />
-          <span>TTY0 · ABHIK@INDEX</span>
+          <span>Portfolio Index</span>
         </span>
         <span className="text-right">{SITE_CONFIG.gradLine}</span>
       </div>
 
-      <div className="container-grid relative z-10 my-auto py-8 sm:py-12">
+      <div className="container-grid relative z-10 my-auto py-10 sm:py-14">
         <h1
           ref={headingRef}
+          onClick={triggerHeadlineWave}
           tabIndex={-1}
           aria-label={SITE_CONFIG.name}
-          className="font-display font-bold tracking-[-0.03em] leading-[0.9] text-[clamp(3.15rem,1.5rem+7.5vw,9.25rem)] text-[var(--ink-fg)] select-none focus:outline-none"
+          className="font-display font-bold tracking-[-0.03em] leading-[0.9] text-[clamp(3.15rem,1.5rem+7.5vw,9.25rem)] text-[var(--ink-fg)] select-none focus:outline-none cursor-default"
         >
           {SITE_CONFIG.name}
         </h1>
 
         <div className="mt-6 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-end">
-          <div className="lg:col-span-7 flex flex-col gap-4" data-hero-reveal>
-            <div className="flex flex-col gap-2.5 sm:gap-3">
-              <p
-                ref={roleRef}
-                onClick={() => {
-                  if (reducedMotion || !roleRef.current) return;
-                  gsap.to(roleRef.current, {
-                    duration: 0.4,
-                    scrambleText: {
-                      text: SITE_CONFIG.roleLine,
-                      chars: "01_/<>{}",
-                      speed: 0.9,
-                    },
-                  });
-                }}
-                className="font-display text-xl sm:text-2xl lg:text-3xl font-medium tracking-tight text-[var(--ink-fg)] cursor-pointer"
-              >
-                {SITE_CONFIG.roleLine}
-              </p>
-              <p className="text-base sm:text-lg text-[var(--ink-muted)] max-w-[60ch] leading-relaxed">
-                {SITE_CONFIG.availabilityLine}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <MagneticButton
-                href={SITE_CONFIG.resumeHref}
-                download
-                variant="primary"
-                data-hero-resume
-              >
-                <span>Download résumé</span>
-                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-              </MagneticButton>
-              <MagneticButton
-                href="/contact"
-                variant="secondary"
-                transitionIndex="04"
-                transitionLabel="Contact"
-              >
-                <span>Say hello</span>
-              </MagneticButton>
-            </div>
+          <div className="lg:col-span-7 flex flex-col gap-2.5 sm:gap-3" data-hero-reveal>
+            <p
+              ref={roleRef}
+              onClick={() => {
+                if (reducedMotion || !roleRef.current) return;
+                gsap.to(roleRef.current, {
+                  duration: 0.4,
+                  scrambleText: {
+                    text: SITE_CONFIG.roleLine,
+                    chars: "01_/<>{}",
+                    speed: 0.9,
+                  },
+                });
+              }}
+              className="font-display text-xl sm:text-2xl lg:text-3xl font-medium tracking-tight text-[var(--ink-fg)] cursor-pointer"
+            >
+              {SITE_CONFIG.roleLine}
+            </p>
+            <p className="text-base sm:text-lg text-[var(--ink-muted)] max-w-[60ch] leading-relaxed">
+              {SITE_CONFIG.availabilityLine}
+            </p>
           </div>
 
           <div
-            ref={cliReadoutRef}
-            className="lg:col-span-5 rounded-xl border border-[var(--ink-border)] bg-[var(--ink)]/82 backdrop-blur-sm overflow-hidden"
+            className="lg:col-span-5 flex flex-wrap items-center lg:justify-end gap-3"
             data-hero-reveal
           >
-            <div className="flex items-center justify-between px-3.5 py-2 border-b border-[var(--ink-border)] bg-[var(--ink-elevated)]/70 font-mono-tabular text-xs text-[var(--ink-muted)]">
-              <span className="inline-flex items-center gap-2">
-                <Terminal className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
-                <span>session://abhik</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  if (reducedMotion || !cliReadoutRef.current) return;
-                  const rows = cliReadoutRef.current.querySelectorAll("[data-cli-val]");
-                  rows.forEach((el) => {
-                    const target = el.getAttribute("data-cli-val") || "";
-                    gsap.to(el, {
-                      duration: 0.36,
-                      scrambleText: { text: target, chars: "01_/*", speed: 0.9 },
-                    });
-                  });
-                }}
-                data-cursor="link"
-                className="text-[var(--accent)] hover:underline active:scale-95 cursor-pointer"
-              >
-                $ env --refresh
-              </button>
-            </div>
-
-            <dl className="p-3.5 space-y-2 font-mono-tabular text-xs">
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-[var(--ink-muted)] shrink-0">DEGREE</dt>
-                <dd
-                  data-cli-val={`${PROFILE_CONTENT.education.institution} · ${PROFILE_CONTENT.education.highlights[0]}`}
-                  className="text-[var(--ink-fg)] text-right truncate"
-                >
-                  {PROFILE_CONTENT.education.institution} ·{" "}
-                  {PROFILE_CONTENT.education.highlights[0]}
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-[var(--ink-muted)] shrink-0">STACK</dt>
-                <dd
-                  data-cli-val="PyTorch · Next.js · FastAPI · Flutter"
-                  className="text-[var(--ink-fg)] text-right truncate"
-                >
-                  PyTorch · Next.js · FastAPI · Flutter
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-[var(--ink-muted)] shrink-0">STATUS</dt>
-                <dd
-                  data-cli-val="Ready for AI/ML & Full-Stack"
-                  className="text-[var(--accent)] text-right truncate"
-                >
-                  Ready for AI/ML & Full-Stack
-                </dd>
-              </div>
-            </dl>
-
-            <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-t border-[var(--ink-border)] bg-[var(--ink)]/60 font-mono-tabular text-xs">
-              <TransitionLink
-                href="/projects"
-                transitionIndex="01"
-                transitionLabel="Projects"
-                data-cursor="link"
-                className="inline-flex items-center gap-1 min-h-9 text-[var(--ink-fg)] hover:text-[var(--accent)] transition-colors"
-              >
-                <span>cd ~/projects</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
-              </TransitionLink>
-              <button
-                type="button"
-                onClick={toggleMatrix}
-                data-cursor="link"
-                className="min-h-9 px-2.5 rounded border border-[var(--ink-border)] text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95 transition-colors cursor-pointer"
-              >
-                {matrixActive ? "TTY:ON" : "TTY:RAIN"}
-              </button>
-            </div>
+            <MagneticButton
+              href={SITE_CONFIG.resumeHref}
+              download
+              variant="primary"
+              data-hero-resume
+            >
+              <span>Download résumé</span>
+              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            </MagneticButton>
+            <MagneticButton
+              href="/contact"
+              variant="secondary"
+              transitionIndex="04"
+              transitionLabel="Contact"
+            >
+              <span>Say hello</span>
+            </MagneticButton>
           </div>
         </div>
       </div>
 
-      {/* Adaptive 1-Line Modern TUI Utility Status Strip */}
-      <div className="container-grid relative z-10 pt-3.5 border-t border-[var(--ink-border)] flex flex-wrap items-center justify-between lg:justify-start lg:gap-4 gap-2.5 text-xs font-mono-tabular text-[var(--ink-muted)]">
-        <div className="flex items-center gap-2.5 sm:gap-4">
-          <span className="hidden sm:inline">
-            XY:{String(coords.x).padStart(4, "0")},
-            {String(coords.y).padStart(4, "0")}
-          </span>
-          <button
-            type="button"
-            onClick={() =>
-              setFieldMode((m) => (m === "attract" ? "repel" : "attract"))
-            }
-            data-cursor="link"
-            className="min-h-11 lg:min-h-8 px-3 rounded-full border border-[var(--ink-border)] hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95 transition-[colors,transform] cursor-pointer"
-          >
-            FIELD:{fieldMode.toUpperCase()}
-          </button>
-          <span className="hidden md:inline text-[var(--ink-muted)]">
-            CLICK CANVAS FOR WAVE
-          </span>
+      {/* Cohesive Editorial Field Physics Rail */}
+      <div className="container-grid relative z-10 pt-4 border-t border-[var(--ink-border)] flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="group"
+          aria-label="Vector field physics mode"
+          className="inline-flex items-center p-1 rounded-full border border-[var(--ink-border)] bg-[var(--ink-elevated)]/80"
+        >
+          {FIELD_MODES.map((m) => {
+            const active = fieldMode === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setFieldMode(m.id);
+                  window.dispatchEvent(
+                    new CustomEvent("ag:field-mode", { detail: { mode: m.id } })
+                  );
+                }}
+                data-cursor="link"
+                className={cn(
+                  "min-h-11 sm:min-h-8 px-3.5 rounded-full text-xs font-medium tracking-tight transition-colors cursor-pointer active:scale-95",
+                  active
+                    ? "bg-[var(--accent)] text-[var(--ink)] font-semibold"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink-fg)]"
+                )}
+              >
+                {m.label}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
+          <span className="hidden md:inline text-xs text-[var(--ink-muted)]">
+            Hover headline glyphs or click field to ripple
+          </span>
           <button
             type="button"
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
-              triggerSparkBurst(r.left + r.width / 2, r.top);
+              const cx = r.left + r.width / 2;
+              const cy = r.top;
+              pulseCounterRef.current += 1;
+              setPulseSignal({ x: cx, y: cy, id: pulseCounterRef.current });
+              window.dispatchEvent(
+                new CustomEvent("ag:shader-pulse", { detail: { x: cx, y: cy } })
+              );
+              triggerSparkBurst(cx, cy);
             }}
             data-cursor="link"
-            className="inline-flex items-center gap-1.5 min-h-11 lg:min-h-8 px-3 rounded-full border border-[var(--ink-border)] text-[var(--accent)] hover:border-[var(--accent)] active:scale-95 transition-[colors,transform] cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-4 rounded-full border border-[var(--ink-border)] text-xs font-medium text-[var(--accent)] hover:border-[var(--accent)] active:scale-95 transition-[colors,transform] cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>SPARK</span>
-          </button>
-          <button
-            type="button"
-            onClick={openPalette}
-            data-cursor="link"
-            className="min-h-11 lg:min-h-8 px-3 rounded-full border border-[var(--ink-border)] hover:border-[var(--accent)] hover:text-[var(--ink-fg)] active:scale-95 transition-[colors,transform] cursor-pointer"
-          >
-            ⌘K PALETTE
+            <span>Vector burst</span>
           </button>
         </div>
       </div>

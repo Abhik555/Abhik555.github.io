@@ -93,18 +93,25 @@ export function CaseStudyView({
 
           const blocks = gsap.utils.toArray<HTMLElement>("[data-case-reveal]");
           blocks.forEach((block) => {
-            gsap.from(block, {
-              y: MOTION_OFFSET.riseSm,
-              opacity: 0,
-              duration: MOTION_DURATION.base,
-              ease: MOTION_EASE.expo,
-              clearProps: "transform,opacity",
-              scrollTrigger: {
-                trigger: block,
-                start: "top 86%",
-                once: true,
-              },
-            });
+            gsap.set(block, { transformPerspective: 1300 });
+            gsap.fromTo(
+              block,
+              { y: MOTION_OFFSET.riseSm, rotateX: 10, z: -100, opacity: 0.25 },
+              {
+                y: 0,
+                rotateX: 0,
+                z: 0,
+                opacity: 1,
+                duration: MOTION_DURATION.base,
+                ease: MOTION_EASE.expo,
+                clearProps: "transform,opacity",
+                scrollTrigger: {
+                  trigger: block,
+                  start: "top 86%",
+                  once: true,
+                },
+              }
+            );
           });
         }
       );
@@ -115,7 +122,10 @@ export function CaseStudyView({
   return (
     <div ref={rootRef}>
       {/* Hero */}
-      <section className="surface-ink py-14 sm:py-20 border-b border-[var(--ink-border)]">
+      <section
+        data-shader-surface="ink"
+        className="surface-ink-stage perspective-stage py-14 sm:py-20 border-b border-[var(--ink-border)]"
+      >
         <div className="container-grid">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-[var(--ink-border)] text-xs text-[var(--ink-muted)]">
             <TransitionLink
@@ -229,7 +239,10 @@ export function CaseStudyView({
       </section>
 
       {/* Narrative sections */}
-      <section className="surface-paper py-16 sm:py-24 border-b border-[var(--paper-border)]">
+      <section
+        data-shader-surface="paper"
+        className="surface-paper-stage perspective-stage py-16 sm:py-24 border-b border-[var(--paper-border)]"
+      >
         <div className="container-grid flex flex-col gap-12 sm:gap-16">
           {project.sections.map((sec, idx) => (
             <div
@@ -329,7 +342,10 @@ export function CaseStudyView({
       </section>
 
       {/* Next project */}
-      <section className="surface-ink py-16 sm:py-24 relative overflow-hidden">
+      <section
+        data-shader-surface="ink"
+        className="surface-ink-stage perspective-stage py-16 sm:py-24 relative overflow-hidden"
+      >
         <div className="container-grid grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7">
             <span className="font-mono-tabular text-xs uppercase tracking-[0.14em] text-[var(--accent)]">

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
-import { ArrowUpRight, Terminal } from "lucide-react";
+import { ArrowUpRight, SlidersHorizontal } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { MOTION_EASE, MOTION_MEDIA } from "@/lib/motion";
 import type { ProjectEntry } from "@/content/projects";
@@ -41,10 +41,39 @@ export function SelectedWork({ projects }: SelectedWorkProps) {
           const cleanups: Array<() => void> = [];
 
           cards.forEach((card, i) => {
+            gsap.set(card, { transformPerspective: 1400, transformOrigin: "50% 25%" });
+
+            // Seamless 3D fly-in from Z-depth (keep opacity: 1 so stacked cards never bleed through)
+            gsap.fromTo(
+              card,
+              {
+                rotateX: 11,
+                rotateY: i % 2 === 0 ? -4 : 4,
+                y: 56,
+                z: -160,
+                scale: 0.92,
+              },
+              {
+                rotateX: 0,
+                rotateY: 0,
+                y: 0,
+                z: 0,
+                scale: 1,
+                duration: 0.9,
+                ease: MOTION_EASE.expo,
+                clearProps: "rotateY,y",
+                scrollTrigger: {
+                  trigger: card,
+                  start: "top 88%",
+                  once: true,
+                },
+              }
+            );
+
             if (i < cards.length - 1) {
               gsap.to(card, {
-                scale: 0.96,
-                opacity: 0.72,
+                scale: 0.95,
+                rotateX: -3,
                 ease: MOTION_EASE.scrub,
                 scrollTrigger: {
                   trigger: card,
@@ -137,8 +166,9 @@ export function SelectedWork({ projects }: SelectedWorkProps) {
   return (
     <section
       ref={sectionRef}
+      data-shader-surface="ink"
       aria-labelledby="selected-work-heading"
-      className="surface-ink py-20 sm:py-28 border-b border-[var(--ink-border)]"
+      className="surface-ink-stage perspective-stage py-20 sm:py-28 border-b border-[var(--ink-border)]"
     >
       <div className="container-grid">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-10 sm:pb-14 border-b border-[var(--ink-border)]">
@@ -180,7 +210,8 @@ export function SelectedWork({ projects }: SelectedWorkProps) {
                 data-work-card
                 className="lg:sticky rounded-2xl border border-[var(--ink-border)] bg-[var(--ink-elevated)] p-6 sm:p-8 transition-colors hover:border-[var(--accent)]/60"
                 style={{
-                  top: `calc(5.25rem + ${idx * 0.75}rem)`,
+                  top: `calc(5.25rem + ${idx * 1.1}rem)`,
+                  zIndex: idx + 1,
                 }}
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -273,24 +304,24 @@ export function SelectedWork({ projects }: SelectedWorkProps) {
                         }
                         data-cursor="link"
                         className={cn(
-                          "inline-flex items-center gap-2 min-h-11 px-4 rounded-full border text-xs font-mono-tabular uppercase tracking-[0.12em] active:scale-[0.98] transition-[colors,transform] cursor-pointer",
+                          "inline-flex items-center gap-2 min-h-11 px-4 rounded-full border text-xs font-medium active:scale-[0.98] transition-[colors,transform] cursor-pointer",
                           specOpen
                             ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--ink)]"
                             : "border-[var(--ink-border)] text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--ink-fg)]"
                         )}
                       >
-                        <Terminal className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>{specOpen ? "Hide spec" : "Inspect spec"}</span>
+                        <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>{specOpen ? "Hide note" : "Architecture"}</span>
                       </button>
                     </div>
 
                     {specOpen && (
-                      <div className="mt-1 rounded-xl border border-[var(--ink-border)] bg-[var(--ink)] p-4 font-mono-tabular text-xs space-y-2 text-[var(--ink-muted)]">
-                        <div className="flex justify-between text-[var(--accent)]">
-                          <span>ROLE :: {project.role}</span>
+                      <div className="mt-1 rounded-xl border border-[var(--ink-border)] bg-[var(--ink)] p-4 text-xs space-y-2 text-[var(--ink-muted)]">
+                        <div className="flex justify-between font-mono-tabular uppercase tracking-[0.12em] text-[var(--accent)]">
+                          <span>{project.role}</span>
                           <span>{project.year}</span>
                         </div>
-                        <p className="text-[var(--ink-fg)]/90 leading-relaxed font-sans text-sm">
+                        <p className="text-[var(--ink-fg)]/90 leading-relaxed text-sm">
                           {decisionNote}
                         </p>
                       </div>

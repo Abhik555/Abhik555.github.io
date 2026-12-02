@@ -116,6 +116,27 @@ export function SkillsMarquee() {
             },
           });
 
+          const tracksWrap = section.querySelector<HTMLElement>("[data-tracks-3d]");
+          if (tracksWrap) {
+            gsap.set(tracksWrap, { transformPerspective: 1400 });
+            gsap.fromTo(
+              tracksWrap,
+              { rotateX: 18, z: -140, scale: 0.94 },
+              {
+                rotateX: 0,
+                z: 0,
+                scale: 1,
+                duration: 0.9,
+                ease: "expo.out",
+                scrollTrigger: {
+                  trigger: section,
+                  start: "top 88%",
+                  once: true,
+                },
+              }
+            );
+          }
+
           // Interactive grab/throw momentum on desktop
           const dragA = desktop
             ? Draggable.create(trackA, {
@@ -143,8 +164,9 @@ export function SkillsMarquee() {
   return (
     <section
       ref={sectionRef}
+      data-shader-surface="paper"
       aria-label="Technical stack"
-      className="surface-paper border-b border-[var(--paper-border)] py-8 sm:py-10 overflow-hidden"
+      className="surface-paper-stage perspective-stage border-b border-[var(--paper-border)] py-8 sm:py-10 overflow-hidden"
     >
       <div className="container-grid mb-4 flex items-center justify-between text-xs font-mono-tabular uppercase tracking-[0.14em] text-[var(--paper-muted)]">
         <span>STACK · LANGUAGES, FRAMEWORKS, TOOLS</span>
@@ -163,7 +185,7 @@ export function SkillsMarquee() {
           ))}
         </div>
       ) : (
-        <div className="space-y-3 select-none">
+        <div data-tracks-3d className="space-y-3 select-none">
           {/* Row A: Languages (draggable on desktop) */}
           <div className="relative flex overflow-hidden" data-cursor="drag">
             <div ref={trackARef} className="flex w-max items-center will-change-transform">
@@ -202,7 +224,7 @@ export function SkillsMarquee() {
                   {rowB.map((skill) => (
                     <span
                       key={`${dup}-${skill}`}
-                      className="inline-flex items-center gap-5 sm:gap-8 font-sans text-lg sm:text-2xl font-medium tracking-tight text-[var(--paper-muted)] whitespace-nowrap hover:text-[var(--paper-fg)] transition-colors"
+                      className="inline-flex items-center gap-5 sm:gap-8 font-sans text-lg sm:text-2xl font-medium tracking-tight text-[var(--paper-fg)]/85 whitespace-nowrap hover:text-[var(--paper-fg)] transition-colors"
                     >
                       <span>{skill}</span>
                       <span

@@ -71,7 +71,10 @@ export function ExperienceView() {
   return (
     <div ref={rootRef}>
       {/* Hero */}
-      <section className="surface-ink py-16 sm:py-24 border-b border-[var(--ink-border)]">
+      <section
+        data-shader-surface="ink"
+        className="surface-ink-stage py-16 sm:py-24 border-b border-[var(--ink-border)]"
+      >
         <div className="container-grid flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           <div>
             <h1
@@ -96,7 +99,8 @@ export function ExperienceView() {
       {/* Vertical Timeline */}
       <section
         aria-labelledby="timeline-heading"
-        className="surface-paper py-16 sm:py-24 border-b border-[var(--paper-border)]"
+        data-shader-surface="paper"
+        className="surface-paper-stage py-16 sm:py-24 border-b border-[var(--paper-border)]"
       >
         <div className="container-grid">
           <h2
@@ -211,7 +215,8 @@ export function ExperienceView() {
       {/* Achievements */}
       <section
         aria-labelledby="achievements-heading"
-        className="surface-ink py-16 sm:py-24 border-b border-[var(--ink-border)]"
+        data-shader-surface="ink"
+        className="surface-ink-stage py-16 sm:py-24 border-b border-[var(--ink-border)]"
       >
         <div className="container-grid">
           <h2
@@ -253,7 +258,8 @@ export function ExperienceView() {
       {/* Certifications */}
       <section
         aria-labelledby="certifications-heading"
-        className="surface-paper py-16 sm:py-24"
+        data-shader-surface="paper"
+        className="surface-paper-stage py-16 sm:py-24"
       >
         <div className="container-grid">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">

@@ -15,18 +15,16 @@ import { useGSAP } from "@gsap/react";
 import {
   ArrowUpRight,
   Check,
-  ChevronRight,
   Command,
   Copy,
   Grid3x3,
-  Minimize2,
   Search,
   Sparkles,
   Terminal,
   X,
 } from "lucide-react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { MOTION_DURATION, MOTION_EASE, MOTION_MEDIA, MOTION_STAGGER } from "@/lib/motion";
+import { MOTION_DURATION, MOTION_EASE, MOTION_STAGGER } from "@/lib/motion";
 import { PROJECTS } from "@/content/projects";
 import { SITE_CONFIG } from "@/content/site";
 import { usePageTransition } from "@/components/motion/TransitionProvider";
@@ -90,13 +88,10 @@ export function UtilityCommandLayer({ children }: { children: ReactNode }) {
   const [scrollPct, setScrollPct] = useState(0);
   const [viewportWidth, setViewportWidth] = useState(1440);
   const [copiedNotice, setCopiedNotice] = useState(false);
-  const [dockCollapsed, setDockCollapsed] = useState(false);
-  const [inputFocused, setInputFocused] = useState(false);
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
-  const dockRef = useRef<HTMLElement | null>(null);
   const matrixCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const openPalette = useCallback(() => {
@@ -380,93 +375,6 @@ export function UtilityCommandLayer({ children }: { children: ReactNode }) {
     { scope: dialogRef, dependencies: [open, reducedMotion] }
   );
 
-  // Hide floating dock smoothly while typing in inputs/textareas so it never covers CLI input bars
-  useEffect(() => {
-    const onFocusIn = (e: FocusEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (!target) return;
-      if (
-        target.tagName === "INPUT" ||
-        target.tagName === "TEXTAREA" ||
-        target.isContentEditable
-      ) {
-        setInputFocused(true);
-      }
-    };
-    const onFocusOut = () => {
-      window.setTimeout(() => {
-        const active = document.activeElement as HTMLElement | null;
-        const isTyping =
-          active &&
-          (active.tagName === "INPUT" ||
-            active.tagName === "TEXTAREA" ||
-            active.isContentEditable);
-        setInputFocused(Boolean(isTyping));
-      }, 60);
-    };
-    document.addEventListener("focusin", onFocusIn);
-    document.addEventListener("focusout", onFocusOut);
-    return () => {
-      document.removeEventListener("focusin", onFocusIn);
-      document.removeEventListener("focusout", onFocusOut);
-    };
-  }, []);
-
-  // Floating TUI Dock magnification physics (desktop fine pointer)
-  useGSAP(
-    () => {
-      const dock = dockRef.current;
-      if (!dock) return;
-
-      const mm = gsap.matchMedia();
-      mm.add(
-        {
-          desktop: MOTION_MEDIA.desktop,
-          reduce: MOTION_MEDIA.reduceMotion,
-        },
-        (ctx) => {
-          const { desktop, reduce } = ctx.conditions ?? {};
-          if (!desktop || reduce) return;
-
-          const items = gsap.utils.toArray<HTMLElement>("[data-dock-item]");
-          const scaleFns = items.map((el) =>
-            gsap.quickTo(el, "scale", { duration: 0.22, ease: MOTION_EASE.expo })
-          );
-          const yFns = items.map((el) =>
-            gsap.quickTo(el, "y", { duration: 0.22, ease: MOTION_EASE.expo })
-          );
-
-          const onMove = (e: PointerEvent) => {
-            items.forEach((el, idx) => {
-              const rect = el.getBoundingClientRect();
-              const center = rect.left + rect.width / 2;
-              const dist = Math.abs(e.clientX - center);
-              const influence = Math.max(0, 1 - dist / 110);
-              scaleFns[idx](1 + influence * 0.28);
-              yFns[idx](-influence * 5);
-            });
-          };
-
-          const onLeave = () => {
-            items.forEach((_, idx) => {
-              scaleFns[idx](1);
-              yFns[idx](0);
-            });
-          };
-
-          dock.addEventListener("pointermove", onMove);
-          dock.addEventListener("pointerleave", onLeave);
-          return () => {
-            dock.removeEventListener("pointermove", onMove);
-            dock.removeEventListener("pointerleave", onLeave);
-            items.forEach((el) => gsap.set(el, { clearProps: "transform" }));
-          };
-        }
-      );
-    },
-    { scope: dockRef, dependencies: [dockCollapsed] }
-  );
-
   // Live ScrollTrigger + viewport telemetry for Blueprint HUD
   useEffect(() => {
     if (!hudActive) return;
@@ -588,7 +496,7 @@ export function UtilityCommandLayer({ children }: { children: ReactNode }) {
 
           <aside
             aria-label="Developer telemetry HUD"
-            className="fixed bottom-20 right-5 z-[60] flex items-center gap-3 px-3.5 py-2 rounded-full border border-[var(--ink-border)] bg-[var(--ink)]/95 text-[var(--ink-fg)] shadow-xl font-mono-tabular text-xs"
+            className="fixed bottom-4 right-5 z-[60] flex items-center gap-3 px-3.5 py-2 rounded-full border border-[var(--ink-border)] bg-[var(--ink)]/95 text-[var(--ink-fg)] shadow-xl font-mono-tabular text-xs"
           >
             <Terminal className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
             <span>{pathname}</span>
@@ -609,113 +517,6 @@ export function UtilityCommandLayer({ children }: { children: ReactNode }) {
           </aside>
         </>
       )}
-
-      {/* Floating TUI Utility Dock (desktop, right-anchored & collapsible so center content is never occluded) */}
-      <nav
-        ref={dockRef}
-        aria-label="Quick utility dock"
-        className={cn(
-          "hidden lg:flex fixed bottom-5 right-5 z-[55] items-center gap-1 px-2 py-1.5 rounded-full border border-[var(--ink-border)] bg-[var(--ink)]/92 backdrop-blur-md text-[var(--ink-fg)] shadow-2xl transition-[transform,opacity] duration-200",
-          inputFocused && "translate-y-16 opacity-0 pointer-events-none"
-        )}
-      >
-        {!dockCollapsed ? (
-          <>
-            {DOCK_ROUTES.map((item) => {
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
-              return (
-                <button
-                  key={item.href}
-                  type="button"
-                  data-dock-item
-                  data-cursor="link"
-                  onClick={() =>
-                    navigate(item.href, { index: item.code, label: item.label })
-                  }
-                  aria-current={active ? "page" : undefined}
-                  aria-label={`Jump to ${item.label}`}
-                  className={cn(
-                    "min-h-9 px-2.5 rounded-full font-mono-tabular text-xs tracking-wider transition-colors cursor-pointer",
-                    active
-                      ? "bg-[var(--accent)] text-[var(--ink)] font-semibold"
-                      : "text-[var(--ink-muted)] hover:text-[var(--ink-fg)] hover:bg-[var(--ink-elevated)]"
-                  )}
-                >
-                  {item.code}
-                </button>
-              );
-            })}
-
-            <span aria-hidden="true" className="w-px h-4 bg-[var(--ink-border)] mx-0.5" />
-
-            <button
-              type="button"
-              data-dock-item
-              data-cursor="link"
-              onClick={openPalette}
-              aria-label="Open command palette"
-              className="min-h-9 px-2.5 rounded-full font-mono-tabular text-xs text-[var(--ink-muted)] hover:text-[var(--ink-fg)] hover:bg-[var(--ink-elevated)] transition-colors cursor-pointer"
-            >
-              ⌘K
-            </button>
-
-            <button
-              type="button"
-              data-dock-item
-              data-cursor="link"
-              onClick={toggleHud}
-              aria-pressed={hudActive}
-              aria-label="Toggle blueprint grid HUD"
-              className={cn(
-                "min-h-9 px-2.5 rounded-full transition-colors cursor-pointer",
-                hudActive
-                  ? "text-[var(--accent)] bg-[var(--ink-elevated)]"
-                  : "text-[var(--ink-muted)] hover:text-[var(--ink-fg)] hover:bg-[var(--ink-elevated)]"
-              )}
-            >
-              <Grid3x3 className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              data-dock-item
-              data-cursor="link"
-              onClick={(e) => {
-                const r = e.currentTarget.getBoundingClientRect();
-                triggerSparkBurst(r.left + r.width / 2, r.top);
-              }}
-              aria-label="Trigger Physics2D spark burst"
-              className="min-h-9 px-2.5 rounded-full text-[var(--accent)] hover:bg-[var(--ink-elevated)] active:scale-95 transition-colors cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              data-dock-item
-              onClick={() => setDockCollapsed(true)}
-              aria-label="Collapse quick utility dock"
-              className="min-h-9 px-2 rounded-full text-[var(--ink-muted)] hover:text-[var(--ink-fg)] transition-colors cursor-pointer"
-            >
-              <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-          </>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setDockCollapsed(false)}
-            aria-label="Expand quick utility dock"
-            className="inline-flex items-center gap-1.5 min-h-9 px-3 rounded-full font-mono-tabular text-xs text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer"
-          >
-            <Terminal className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
-            <span>CLI</span>
-            <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-        )}
-      </nav>
 
       {/* Command Palette Dialog */}
       {open && (
@@ -745,7 +546,7 @@ export function UtilityCommandLayer({ children }: { children: ReactNode }) {
                   setQuery(e.target.value);
                   setActiveIdx(0);
                 }}
-                placeholder="Type a route, project, hud, matrix, or sparks..."
+                placeholder="Jump to a route, project, grid overlay, or particle burst..."
                 aria-label="Search commands"
                 className="w-full bg-transparent text-base text-[var(--ink-fg)] placeholder:text-[var(--ink-muted)] focus:outline-none"
               />
@@ -762,7 +563,7 @@ export function UtilityCommandLayer({ children }: { children: ReactNode }) {
             <div className="max-h-[55vh] overflow-y-auto p-2">
               {filtered.length === 0 ? (
                 <div className="px-4 py-8 text-center text-sm text-[var(--ink-muted)]">
-                  No matching command. Try &quot;sparks&quot;, &quot;matrix&quot;,
+                  No matching action. Try &quot;sparks&quot;, &quot;matrix&quot;,
                   &quot;hud&quot;, or &quot;projects&quot;.
                 </div>
               ) : (
@@ -820,11 +621,11 @@ export function UtilityCommandLayer({ children }: { children: ReactNode }) {
             </div>
 
             <div className="flex items-center justify-between px-4 py-2.5 border-t border-[var(--ink-border)] text-xs text-[var(--ink-muted)]">
-              <span className="inline-flex items-center gap-1.5">
+              <span>↑↓ Navigate · Enter Run · Esc Close</span>
+              <span className="inline-flex items-center gap-1 font-mono-tabular">
                 <Command className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
-                <span>↑↓ Navigate · Enter Run · Esc Close</span>
+                <span>K</span>
               </span>
-              <span className="font-mono-tabular">⌘K</span>
             </div>
           </div>
         </div>

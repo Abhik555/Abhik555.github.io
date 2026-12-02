@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useIsFinePointer } from "@/hooks/useIsFinePointer";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
-export type FieldMode = "attract" | "repel";
+export type FieldMode = "attract" | "repel" | "vortex";
 
 interface GradientFieldCanvasProps {
   mode?: FieldMode;
@@ -81,9 +81,11 @@ export function GradientFieldCanvas({
 
       const cx = pointer.x * width;
       const cy = pointer.y * height;
-      const polarity = modeRef.current === "repel" ? -1 : 1;
+      const modeNow = modeRef.current;
+      const polarity = modeNow === "repel" ? -1 : 1;
+      const tNow = performance.now();
       // Match clock source with ripple `born` timestamps to prevent negative ages
-      const clock = Math.max(now, performance.now());
+      const clock = Math.max(now, tNow);
 
       // Clean expired ripples (> 1400ms)
       ripplesRef.current = ripplesRef.current.filter(
@@ -152,12 +154,19 @@ export function GradientFieldCanvas({
             waveBoost = Math.max(waveBoost, band * (1 - age));
           }
 
-          const px = bx + (dx / dist) * pull;
-          const py = by + (dy / dist) * pull;
+          let px = bx + (dx / dist) * pull;
+          let py = by + (dy / dist) * pull;
+          if (modeNow === "vortex") {
+            const swirl = Math.exp(-dist / 260) * 32;
+            const tangX = -dy / dist;
+            const tangY = dx / dist;
+            px += tangX * swirl * Math.cos(clock * 0.002 + dist * 0.015);
+            py += tangY * swirl * Math.sin(clock * 0.002 + dist * 0.015);
+          }
           const isHot = dist < 220 || waveBoost > 0.25;
 
           ctx.fillStyle = isHot
-            ? `rgba(246, 91, 37, ${Math.min(0.85, 0.36 + waveBoost * 0.5)})`
+            ? `rgba(246, 91, 37, ${Math.min(0.88, 0.38 + waveBoost * 0.5)})`
             : "rgba(241, 239, 230, 0.16)";
           ctx.fillRect(px - 1.25, py - 1.25, isHot ? 3 : 2, isHot ? 3 : 2);
         }

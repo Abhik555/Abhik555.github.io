@@ -13,6 +13,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { Terminal } from "lucide-react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import { SITE_CONFIG } from "@/content/site";
@@ -61,6 +62,8 @@ export function TransitionHost({ children }: { children: ReactNode }) {
   const reducedMotion = useReducedMotion();
 
   const curtainRef = useRef<HTMLDivElement | null>(null);
+  const windowRef = useRef<HTMLDivElement | null>(null);
+  const curtainBarRef = useRef<HTMLDivElement | null>(null);
   const curtainLabelRef = useRef<HTMLSpanElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const mainWrapRef = useRef<HTMLDivElement | null>(null);
@@ -126,6 +129,8 @@ export function TransitionHost({ children }: { children: ReactNode }) {
       }
 
       const curtain = curtainRef.current;
+      const win = windowRef.current;
+      const winBar = curtainBarRef.current;
       const mainWrap = mainWrapRef.current;
       const bar = progressBarRef.current;
 
@@ -153,29 +158,47 @@ export function TransitionHost({ children }: { children: ReactNode }) {
       }
 
       stop();
-      gsap.killTweensOf(curtain);
-      gsap.set(curtain, {
-        visibility: "visible",
-        clipPath: "inset(100% 0% 0% 0%)",
-      });
+      gsap.killTweensOf([curtain, win, winBar]);
+      gsap.set(curtain, { visibility: "visible", opacity: 0 });
+      if (win) {
+        gsap.set(win, { transformPerspective: 1100, scale: 0.92, rotateX: 8, opacity: 0 });
+      }
+      if (winBar) {
+        gsap.set(winBar, { scaleX: 0 });
+      }
+
       if (curtainLabelRef.current) {
         gsap.to(curtainLabelRef.current, {
-          duration: 0.32,
+          duration: 0.34,
           scrambleText: {
-            text: nextMeta.label,
-            chars: "01_/<>{}",
-            speed: 0.85,
+            text: `exec mount --route "${nextMeta.label.toLowerCase()}" --idx ${nextMeta.index}`,
+            chars: "01_/<>-",
+            speed: 0.95,
           },
         });
       }
-      gsap.to(curtain, {
-        clipPath: "inset(0% 0% 0% 0%)",
-        duration: 0.38,
-        ease: MOTION_EASE.transition,
+
+      const tl = gsap.timeline({
         onComplete: () => {
           router.push(href);
         },
       });
+
+      tl.to(curtain, { opacity: 1, duration: 0.2, ease: "power2.out" });
+      if (win) {
+        tl.to(
+          win,
+          { scale: 1, rotateX: 0, opacity: 1, duration: 0.24, ease: MOTION_EASE.expo },
+          0.02
+        );
+      }
+      if (winBar) {
+        tl.to(
+          winBar,
+          { scaleX: 0.85, duration: 0.28, ease: "power2.inOut" },
+          0.06
+        );
+      }
     },
     [pathname, reducedMotion, router, scrollTo, stop]
   );
@@ -245,7 +268,8 @@ export function TransitionHost({ children }: { children: ReactNode }) {
     if (!pendingNavRef.current || flipPayloadRef.current) {
       gsap.set(curtain, {
         visibility: "hidden",
-        clipPath: "inset(0% 0% 100% 0%)",
+        opacity: 0,
+        clearProps: "clipPath",
       });
       if (mainWrap) {
         gsap.fromTo(
@@ -268,18 +292,43 @@ export function TransitionHost({ children }: { children: ReactNode }) {
       return;
     }
 
-    gsap.killTweensOf(curtain);
-    gsap.to(curtain, {
-      clipPath: "inset(0% 0% 100% 0%)",
-      duration: 0.48,
-      delay: 0.04,
-      ease: MOTION_EASE.transition,
+    gsap.killTweensOf([curtain, windowRef.current, curtainBarRef.current]);
+    const exitTl = gsap.timeline({
       onComplete: () => {
         gsap.set(curtain, { visibility: "hidden" });
         finishTransition();
         focusHeading();
       },
     });
+    if (curtainBarRef.current) {
+      exitTl.to(curtainBarRef.current, {
+        scaleX: 1,
+        duration: 0.14,
+        ease: "power2.out",
+      });
+    }
+    if (windowRef.current) {
+      exitTl.to(
+        windowRef.current,
+        {
+          scale: 0.96,
+          rotateX: -6,
+          opacity: 0,
+          duration: 0.24,
+          ease: MOTION_EASE.transition,
+        },
+        0.08
+      );
+    }
+    exitTl.to(
+      curtain,
+      {
+        opacity: 0,
+        duration: 0.22,
+        ease: "power2.out",
+      },
+      0.12
+    );
   }, [pathname, reducedMotion, scrollTo, finishTransition]);
 
   // Safety guard: never leave curtain stuck if push fails or pops quickly
@@ -289,7 +338,8 @@ export function TransitionHost({ children }: { children: ReactNode }) {
       if (curtainRef.current) {
         gsap.set(curtainRef.current, {
           visibility: "hidden",
-          clipPath: "inset(0% 0% 100% 0%)",
+          opacity: 0,
+          clearProps: "clipPath",
         });
       }
       if (mainWrapRef.current) {
@@ -319,28 +369,46 @@ export function TransitionHost({ children }: { children: ReactNode }) {
       <div
         ref={curtainRef}
         aria-hidden="true"
-        className="fixed inset-0 z-[70] pointer-events-none flex items-center justify-center bg-[var(--ink)] text-[var(--ink-fg)] border-y border-[var(--ink-border)]"
+        className="fixed inset-0 z-[70] pointer-events-none flex items-center justify-center px-4 bg-[var(--ink)]/78 backdrop-blur-sm"
         style={{
           visibility: "hidden",
-          clipPath: "inset(100% 0% 0% 0%)",
+          opacity: 0,
         }}
       >
-        <div className="flex flex-col items-start gap-2.5 px-6 max-w-xl">
-          <div className="flex items-center gap-2 font-mono-tabular text-xs tracking-[0.16em] uppercase text-[var(--ink-muted)]">
-            <span className="text-[var(--accent)]">$ cd</span>
-            <span>~/{curtainMeta.label.toLowerCase()}</span>
-            <span className="text-[var(--accent)]">· [200 OK]</span>
+        <div
+          ref={windowRef}
+          className="w-full max-w-md rounded-xl border border-[var(--ink-border)] bg-[var(--ink)] text-[var(--ink-fg)] shadow-2xl overflow-hidden"
+        >
+          <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--ink-border)] bg-[var(--ink-elevated)] font-mono-tabular text-xs text-[var(--ink-muted)]">
+            <span className="inline-flex items-center gap-2">
+              <Terminal className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
+              <span>abhik@index :: loader</span>
+            </span>
+            <span className="text-[var(--accent)]">{curtainMeta.index}</span>
           </div>
-          <div className="flex items-baseline gap-4">
-            <span className="font-mono-tabular text-sm tracking-[0.18em] uppercase text-[var(--accent)]">
-              {curtainMeta.index}
-            </span>
-            <span
-              ref={curtainLabelRef}
-              className="font-display text-4xl sm:text-6xl font-semibold tracking-tight"
-            >
-              {curtainMeta.label}
-            </span>
+
+          <div className="p-5 space-y-4 font-mono-tabular text-xs">
+            <div className="flex items-center gap-2 text-[var(--ink-fg)]">
+              <span className="text-[var(--accent)]">$</span>
+              <span ref={curtainLabelRef} className="truncate">
+                exec mount --route &quot;{curtainMeta.label.toLowerCase()}&quot; --idx{" "}
+                {curtainMeta.index}
+              </span>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-[var(--ink-muted)]">
+                <span>loading {curtainMeta.label} workspace</span>
+                <span className="text-[var(--accent)]">[200 OK]</span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-[var(--ink-elevated)] border border-[var(--ink-border)] overflow-hidden">
+                <div
+                  ref={curtainBarRef}
+                  className="h-full w-full origin-left bg-[var(--accent)]"
+                  style={{ transform: "scaleX(0)" }}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>

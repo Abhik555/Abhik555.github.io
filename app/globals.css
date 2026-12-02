@@ -52,6 +52,17 @@
   color: var(--surface-fg);
 }
 
+.surface-ink-stage {
+  --surface-bg: var(--ink);
+  --surface-elevated: var(--ink-elevated);
+  --surface-border: var(--ink-border);
+  --surface-fg: var(--ink-fg);
+  --surface-muted: var(--ink-muted);
+  --surface-accent: var(--accent-on-ink);
+  background-color: color-mix(in oklch, var(--ink) 72%, transparent);
+  color: var(--surface-fg);
+}
+
 .surface-paper {
   --surface-bg: var(--paper);
   --surface-elevated: var(--paper-elevated);
@@ -61,6 +72,22 @@
   --surface-accent: var(--accent-on-paper);
   background-color: var(--surface-bg);
   color: var(--surface-fg);
+}
+
+.surface-paper-stage {
+  --surface-bg: var(--paper);
+  --surface-elevated: var(--paper-elevated);
+  --surface-border: var(--paper-border);
+  --surface-fg: var(--paper-fg);
+  --surface-muted: var(--paper-muted);
+  --surface-accent: var(--accent-on-paper);
+  background-color: color-mix(in oklch, var(--paper) 90%, transparent);
+  color: var(--surface-fg);
+}
+
+.perspective-stage {
+  perspective: 1400px;
+  perspective-origin: 50% 45%;
 }
 
 html {
@@ -157,6 +184,12 @@ a {
   .header-glass {
     backdrop-filter: none !important;
     background-color: var(--ink) !important;
+  }
+  .surface-ink-stage {
+    background-color: var(--ink) !important;
+  }
+  .surface-paper-stage {
+    background-color: var(--paper) !important;
   }
 }
 

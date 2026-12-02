@@ -80,7 +80,10 @@ export function ContactView() {
 
   return (
     <>
-      <section className="surface-ink py-16 sm:py-24 border-b border-[var(--ink-border)]">
+      <section
+        data-shader-surface="ink"
+        className="surface-ink-stage py-16 sm:py-24 border-b border-[var(--ink-border)]"
+      >
         <div className="container-grid">
           <h1
             tabIndex={-1}
@@ -114,7 +117,10 @@ export function ContactView() {
         </div>
       </section>
 
-      <section className="surface-paper py-16 sm:py-24">
+      <section
+        data-shader-surface="paper"
+        className="surface-paper-stage py-16 sm:py-24"
+      >
         <div className="container-grid grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-5 flex flex-col gap-8">
             <div>

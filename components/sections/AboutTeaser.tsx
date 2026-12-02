@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import { ArrowUpRight } from "lucide-react";
 import { gsap } from "@/lib/gsap";
-import { MOTION_MEDIA } from "@/lib/motion";
+import { MOTION_EASE, MOTION_MEDIA } from "@/lib/motion";
 import { PROFILE_CONTENT } from "@/content/profile";
 import { TransitionLink } from "@/components/motion/TransitionProvider";
 import { TuiWorkbench } from "@/components/dev/TuiWorkbench";
@@ -27,6 +27,30 @@ export function AboutTeaser() {
         (ctx) => {
           const { active } = ctx.conditions ?? {};
           if (!active) return;
+
+          const labPanel = section.querySelector("[data-lab-panel]");
+          if (labPanel) {
+            gsap.set(labPanel, { transformPerspective: 1300 });
+            gsap.fromTo(
+              labPanel,
+              { rotateY: 12, rotateX: 6, z: -130, y: 36, opacity: 0.3 },
+              {
+                rotateY: 0,
+                rotateX: 0,
+                z: 0,
+                y: 0,
+                opacity: 1,
+                duration: 0.9,
+                ease: MOTION_EASE.expo,
+                clearProps: "transform,opacity",
+                scrollTrigger: {
+                  trigger: section,
+                  start: "top 80%",
+                  once: true,
+                },
+              }
+            );
+          }
 
           const wordEls = gsap.utils.toArray<HTMLElement>("[data-scrub-word]");
           if (wordEls.length === 0) return;
@@ -55,8 +79,9 @@ export function AboutTeaser() {
   return (
     <section
       ref={sectionRef}
+      data-shader-surface="ink"
       aria-labelledby="about-teaser-heading"
-      className="surface-ink py-20 sm:py-28 border-b border-[var(--ink-border)]"
+      className="surface-ink-stage perspective-stage py-20 sm:py-28 border-b border-[var(--ink-border)]"
     >
       <div className="container-grid grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
         <div className="lg:col-span-5 flex flex-col gap-6">
@@ -92,7 +117,7 @@ export function AboutTeaser() {
           </TransitionLink>
         </div>
 
-        <div className="lg:col-span-7">
+        <div data-lab-panel className="lg:col-span-7">
           <TuiWorkbench />
         </div>
       </div>

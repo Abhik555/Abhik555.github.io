@@ -38,7 +38,7 @@ typography:
     lineHeight: 1.65
     letterSpacing: "0em"
   label:
-    fontFamily: "Geist Mono, ui-monospace, SFMono-Regular, monospace"
+    fontFamily: "JetBrains Mono, ui-monospace, SFMono-Regular, monospace"
     fontSize: "0.75rem"
     fontWeight: 500
     lineHeight: 1.2
@@ -88,102 +88,63 @@ components:
 
 **Creative North Star: "The Index"**
 
-This design system models an engineer's body of work as a precision lab notebook crossed with an editorial monograph. Rather than using generic dark-mode glow or developer card templates, pages alternate rhythmically between deep forest-charcoal ink bands and warm bone paper bands, anchored by a single vermilion signal color and strict tabular numbering (`001`–`004` for work entries, `01`–`04` for primary navigation).
+This portfolio pairs a precision AI/ML lab notebook with an editorial monograph. Full-width bands alternate rhythmically between deep forest-charcoal ink (`colors.deep-ink`) and warm bone paper (`colors.warm-bone`), anchored by a single vermilion accent and tabular numbering (`001`–`004` for work entries, `01`–`04` for primary navigation).
 
-Motion is authored as material: a session-scoped ML training-run preloader draws a loss curve from epoch `000` to `100`, an interactive gradient-descent contour field reacts to fine pointer position in the hero, and page navigations run clipped curtain wipes or GSAP `Flip` cover handoffs.
+Motion acts as material: a session-scoped ML loss-curve preloader (`000`–`100`), a cursor-driven multi-mode gradient field (`Attract`, `Repel`, `Vortex`) with `Physics2D` vector bursts and `SplitText` spring glyphs in the hero, GSAP sliding nav pills and clipped route curtains, `Draggable` inertia skill tickers, and an interactive `DrawSVG` training simulator in the About lab workbench.
 
 **Key Characteristics:**
 - Dark-first polarity alternating deep ink and warm bone paper per section band.
-- Three-family typography pairing Bricolage Grotesque display, Hanken Grotesk UI/body, and Geist Mono tabular indices.
-- Procedural geometric SVG covers per project that automatically yield to real screenshots in `public/projects/<slug>/`.
-- Strict `prefers-reduced-motion` parity and 44px minimum touch targets across all controls.
+- Three-family typography pairing Bricolage Grotesque display, Hanken Grotesk body, and JetBrains Mono tabular indices.
+- Procedural geometric SVG covers per project rendered natively via `ProjectCover`.
+- Strict `prefers-reduced-motion`, `prefers-reduced-transparency`, and 44px minimum touch-target parity.
 
 ## Colors
 
-A restrained two-surface neutral system built in OKLCH with one high-chroma vermilion accent reserved for active navigation, index numerals, primary CTAs, and focus states.
-
 ### Primary
-- **Vermilion Accent** (`colors.vermilion-accent`): Active navigation items, primary pill CTA fills, cursor states, DrawSVG loss curve, focus outlines (`outline: 2px solid`), and index numerals on dark ink bands.
-- **Vermilion On Paper** (`colors.vermilion-on-paper`): Darkened vermilion variant used for index numerals and hover/active highlights on warm bone paper bands to preserve WCAG AA >= 4.5:1 text contrast.
+- **Vermilion Accent** (`colors.vermilion-accent`): Active navigation states, primary pill fills, DrawSVG loss curves, focus outlines (`outline: 2px solid`), and index numerals on dark bands.
+- **Vermilion On Paper** (`colors.vermilion-on-paper`): Darkened vermilion variant for numerals and links on warm bone bands (`>= 4.5:1` contrast).
 
 ### Neutral
-- **Deep Ink** (`colors.deep-ink`): Primary canvas background, header/footer surface, transition curtain, and button foreground on accent pills.
-- **Ink Elevated** (`colors.ink-elevated`): Elevated surface for stacked project entry cards, subject plate, and achievement stat blocks.
-- **Ink Border** (`colors.ink-border`): 1px structural hairline dividers and pill outlines on dark bands.
-- **Ink Muted** (`colors.ink-muted`): Secondary descriptions, inactive nav items, and metadata captions on ink surfaces.
-- **Warm Bone** (`colors.warm-bone`): Primary foreground text on ink bands and alternating light paper band ground.
-- **Paper Elevated** (`colors.paper-elevated`): Highlighted current-role timeline card and form field surfaces on paper bands.
-- **Paper Border** (`colors.paper-border`): 1px structural dividers and chip outlines on paper bands.
-- **Paper Muted** (`colors.paper-muted`): Secondary descriptions and dates on warm bone paper bands.
+- **Deep Ink** (`colors.deep-ink`), **Ink Elevated** (`colors.ink-elevated`), **Ink Border** (`colors.ink-border`), **Ink Muted** (`colors.ink-muted`).
+- **Warm Bone** (`colors.warm-bone`), **Paper Elevated** (`colors.paper-elevated`), **Paper Border** (`colors.paper-border`), **Paper Muted** (`colors.paper-muted`).
 
-### Named Rules
-**The Alternating Band Rule.** Adjacent full-width bands never share the same ground polarity; sections alternate between `.surface-ink` and `.surface-paper` so page rhythm reads without heavy drop shadows.
-**The Single Signal Rule.** Vermilion is the only chromatic accent; never introduce secondary gradients, neon glows, or decorative halos.
+**The Alternating Band Rule.** Adjacent full-width bands never share the same surface polarity (`.surface-ink` vs `.surface-paper`).
+**The Single Signal Rule.** Vermilion is the sole chromatic accent across surfaces.
 
 ## Typography
 
-**Display Font:** `Bricolage Grotesque` (with system sans fallback)
-**Body Font:** `Hanken Grotesk` (with system sans fallback)
-**Label/Mono Font:** `Geist Mono` (with monospace fallback)
+- **Display / Headline / Title:** `Bricolage Grotesque` (bold condensed headings, `-0.02em` to `-0.03em` tracking, balanced wrapping).
+- **Body:** `Hanken Grotesk` (`1rem`–`1.125rem`, `65ch` max measure).
+- **Label:** `JetBrains Mono` (`0.75rem`, tabular numerals for indices, epochs, and IST timestamps).
 
-**Character:** Expressive, slightly condensed geometric display headings paired with crisp grotesque prose and tabular monospace reserved exclusively for numeric indices, epoch counters, and IST timestamps.
-
-### Hierarchy
-- **Display** (700, `clamp(3.15rem, 11.2vw, 9.25rem)`, `lineHeight: 0.9`, `-0.03em`): Home hero `<h1>` ("Abhik Ghosh").
-- **Headline** (700, `clamp(2.25rem, 4.2vw, 4.5rem)`, `lineHeight: 1.05`, `-0.025em`): Route `<h1>` headings (`Projects`, `Experience`, `Contact`) and section headers.
-- **Title** (600, `clamp(1.5rem, 2.2vw, 2.25rem)`, `lineHeight: 1.15`, `-0.02em`): Project entry titles, organization names, and case-study subsections.
-- **Body** (400, `1rem`–`1.125rem`, `lineHeight: 1.65`, `65ch` max measure): Case-study prose, summaries, experience bullets, and technology stack pills.
-- **Label** (500, `0.75rem`, `letterSpacing: 0.14em`, uppercase, `font-variant-numeric: tabular-nums`): Numeric indices (`001`–`004`, `01`–`04`), epoch counters, and live IST time.
-
-### Named Rules
-**The Mono Restraint Rule.** `Geist Mono` is reserved for index numerals, counters, and timestamps—never used as decorative costume for prose or technology stack tags.
-**The Direct Heading Rule.** Headings open their section directly; never place tracked uppercase eyebrow kickers above `<h1>` or `<h2>`.
+**The Mono Restraint Rule.** `JetBrains Mono` is reserved for indices, counters, and technical readouts—never prose.
+**The Direct Heading Rule.** Sections open directly with their heading; never place tracked eyebrows above `<h1>` or `<h2>`.
 
 ## Layout
 
-12-column responsive grid (`max-width: 90rem`, fluid inline gutter `clamp(1rem, 3.2vw, 3.5rem)`) built on an 8px base unit. Desktop (`1024px+`, fine pointer) supports sticky stacked project cards on `/` and floating `quickTo` cover previews on `/projects`; mobile (`360px`–`1023px`) flows as an unpinned single-column stack with an inline preview disclosure on `/projects` and full-screen focus-trapped menu overlay.
+12-column responsive container (`max-width: 90rem`, inline gutter `clamp(1rem, 3.2vw, 3.5rem)`). Desktop (`1024px+`) enables sticky project stacking, 3D cover tilt, `quickTo` cover previews on `/projects`, and sliding nav indicator pills; touch/mobile (`< 1024px`) flows as clean single-column sections with a full-screen clip-path nav drawer.
 
 ## Elevation & Depth
 
-Surface depth is flat and architectural—conveyed through 1px border hairlines (`--ink-border`, `--paper-border`) and surface stepping (`--ink` -> `--ink-elevated`, `--paper` -> `--paper-elevated`) rather than drop shadows. Only the floating cursor-tracking preview on `/projects` uses an elevation shadow (`shadow-2xl`) because it floats above document flow.
-
-### Named Rules
-**The Flat-By-Default Rule.** Rest-state cards use a single 1px border and stepped surface tone with zero box shadows.
+**The Flat-By-Default Rule.** Surfaces separate via 1px hairline borders and stepped tones (`--ink-elevated`, `--paper-elevated`) rather than drop shadows. Only floating overlays (`Quick Jump` dialog and `/projects` cursor preview) cast elevation shadows (`shadow-2xl`).
 
 ## Shapes
 
-Sharp structural rules (horizontal `1px` dividers across lists and timelines) contrast with rounded `16px` (`rounded-2xl`) editorial entry cards, `12px` (`rounded-xl`) project cover frames, and full `9999px` (`rounded-full`) pill buttons and filter chips.
+1px structural dividers contrast with `16px` (`rounded-2xl`) entry cards, `12px` (`rounded-xl`) media frames, and `9999px` (`rounded-full`) pill actions and filter chips.
 
 ## Components
 
-### Buttons
-- **Shape:** Full pill (`9999px` radius), minimum `44px` height for touch accessibility.
-- **Primary:** Solid vermilion fill with deep ink text (`padding: 10px 20px`), paired with subtle magnetic pull on fine pointers (`useMagnetic`).
-- **Secondary:** Transparent fill with 1px `--surface-border` hairline; shifts border and text to `--surface-accent` on hover/focus.
-
-### Chips
-- **Style:** Pill outline (`1px solid`), `12px`–`14px` text in `Hanken Grotesk`.
-- **State:** Selected category filter (`aria-pressed="true"`) fills solid vermilion (`--accent`) with ink text; skill stack tags remain passive bordered pills.
-
-### Cards / Containers
-- **Corner Style:** `16px` (`rounded-2xl`) for stacked project entries, timeline cards, and stat blocks; `12px` (`rounded-xl`) for project cover frames.
-- **Border:** `1px solid` semantic border (`--ink-border` or `--paper-border`), highlighting to `--surface-accent` on emphasized current-role entry or hover.
-- **Internal Padding:** `24px` mobile to `32px` desktop.
-
-### Navigation
-- **Style:** Sticky top bar (`h-16 sm:h-[4.5rem]`) with `AG` monogram box, `Abhik Ghosh` wordmark, numbered `01`–`04` links (`aria-current="page"` in vermilion), and Résumé download pill. Mobile opens a focus-trapped full-screen ink overlay with staggered link entrance.
-
-### Procedural Project Covers (`ProjectCover`)
-- Vector geometric artworks (`16:10` or `16:9` aspect) tailored per project (`transsketchgan` split face contours, `serinibot` dialogue harmonics, `hand-gesture` 21-keypoint topology, `material-weather` isobar geometry) with top-left `00X` badge; automatically replaced when `public/projects/<slug>/cover.*` exists.
+- **Buttons (`MagneticButton`, `CopyEmailButton`):** Full pills (`min-h-11`), subtle `active:scale-[0.98]` feedback, spring copy confirmation.
+- **Navigation (`Header`, `MenuOverlay`, `UtilityCommandLayer`):** Sticky glass header with `AG` monogram, GSAP sliding nav pill, `ScrollTrigger` bottom progress gauge, centered `<Search /> + Command K` Quick Jump trigger (`Ctrl/Cmd + K`), and full-screen focus-trapped mobile drawer.
+- **Interactive Modules (`HomeHero`, `SelectedWork`, `SkillsMarquee`, `TuiWorkbench`):** Interactive vector field canvas, `SplitText` glyph physics, `DrawSVG` cover & training curve animations, and `Draggable` inertia skill bands.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep all written copy in `/content/*.ts` data modules and pass typed props into components.
-- **Do** alternate `.surface-ink` and `.surface-paper` bands across routes and respect `prefers-reduced-motion` with `>= 0.56` text contrast at rest.
-- **Do** animate only `transform`, `opacity`, and `clip-path` inside `useGSAP()` scopes.
+- **Do** source all portfolio content from `/content/*.ts` modules.
+- **Do** alternate `.surface-ink` and `.surface-paper` bands and preserve `prefers-reduced-motion` parity.
+- **Do** scope GSAP animations cleanly inside `useGSAP()`.
 
-### Don't:
-- **Don't** place tracked uppercase kickers or eyebrows above headings.
-- **Don't** display phone numbers, fabricated metrics, or raw `TODO` strings in rendered UI.
-- **Don't** move a hovered card container itself on hover (`hover:-translate-y-*` belongs only on an inner surface child, never the hit target).
+### Don'ts:
+- **Don't** place eyebrow kickers above headings, phone numbers, fabricated metrics, or raw `TODO` strings.
+- **Don't** shift a hovered hit target container itself (animate only inner elements or keep frames steady).

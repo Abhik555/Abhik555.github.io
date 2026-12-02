@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T15:47:00.000Z",
+  "generatedAt": "2026-12-02T17:06:00.000Z",
   "title": "Design System: Abhik Ghosh — The Index",
   "extensions": {
     "colorMeta": {
@@ -61,7 +61,7 @@
       {
         "name": "floating-preview",
         "value": "0 25px 50px -12px rgba(0, 0, 0, 0.45)",
-        "purpose": "Cursor-tracking cover preview on /projects desktop hover."
+        "purpose": "Cursor-tracking cover preview and Quick Jump dialog."
       }
     ],
     "motion": [
@@ -82,7 +82,7 @@
       "kind": "button",
       "refersTo": "button-primary",
       "description": "Primary high-contrast vermilion pill CTA with 44px touch floor.",
-      "html": "<a class=\"ds-btn-primary\" href=\"#\">Download résumé</a>",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Download resume</a>",
       "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 20px; border-radius: 9999px; background: oklch(0.67 0.20 38); color: oklch(0.16 0.01 150); font-weight: 500; font-size: 0.875rem; text-decoration: none; transition: opacity 0.2s; } .ds-btn-primary:hover { opacity: 0.9; } .ds-btn-primary:focus-visible { outline: 2px solid oklch(0.67 0.20 38); outline-offset: 3px; }"
     },
     {
@@ -112,29 +112,29 @@
   ],
   "narrative": {
     "northStar": "The Index",
-    "overview": "This design system models an engineer's body of work as a precision lab notebook crossed with an editorial monograph. Rather than using generic dark-mode glow or developer card templates, pages alternate rhythmically between deep forest-charcoal ink bands and warm bone paper bands, anchored by a single vermilion signal color and strict tabular numbering (001–004 for work entries, 01–04 for primary navigation).",
+    "overview": "This portfolio pairs a precision AI/ML lab notebook with an editorial monograph. Full-width bands alternate rhythmically between deep forest-charcoal ink and warm bone paper, anchored by a single vermilion accent and tabular numbering (001-004 for work entries, 01-04 for primary navigation).",
     "keyCharacteristics": [
       "Dark-first polarity alternating deep ink and warm bone paper per section band.",
-      "Three-family typography pairing Bricolage Grotesque display, Hanken Grotesk UI/body, and Geist Mono tabular indices.",
-      "Procedural geometric SVG covers per project that automatically yield to real screenshots in public/projects/<slug>/.",
+      "Three-family typography pairing Bricolage Grotesque display, Hanken Grotesk UI/body, and JetBrains Mono tabular indices.",
+      "Procedural geometric SVG covers rendered natively via ProjectCover.",
       "Strict prefers-reduced-motion parity and 44px minimum touch targets across all controls."
     ],
     "rules": [
-      { "name": "The Alternating Band Rule", "body": "Adjacent full-width bands never share the same ground polarity; sections alternate between .surface-ink and .surface-paper so page rhythm reads without heavy drop shadows.", "section": "colors" },
-      { "name": "The Single Signal Rule", "body": "Vermilion is the only chromatic accent; never introduce secondary gradients, neon glows, or decorative halos.", "section": "colors" },
-      { "name": "The Mono Restraint Rule", "body": "Geist Mono is reserved for index numerals, counters, and timestamps—never used as decorative costume for prose or technology stack tags.", "section": "typography" },
+      { "name": "The Alternating Band Rule", "body": "Adjacent full-width bands never share the same ground polarity; sections alternate between .surface-ink and .surface-paper.", "section": "colors" },
+      { "name": "The Single Signal Rule", "body": "Vermilion is the sole chromatic accent; never introduce secondary gradients or decorative neon glows.", "section": "colors" },
+      { "name": "The Mono Restraint Rule", "body": "JetBrains Mono is reserved for index numerals, counters, and technical readouts—never prose.", "section": "typography" },
       { "name": "The Direct Heading Rule", "body": "Headings open their section directly; never place tracked uppercase eyebrow kickers above h1 or h2.", "section": "typography" },
       { "name": "The Flat-By-Default Rule", "body": "Rest-state cards use a single 1px border and stepped surface tone with zero box shadows.", "section": "elevation" }
     ],
     "dos": [
       "Do keep all written copy in /content/*.ts data modules and pass typed props into components.",
-      "Do alternate .surface-ink and .surface-paper bands across routes and respect prefers-reduced-motion with >= 0.56 text contrast at rest.",
+      "Do alternate .surface-ink and .surface-paper bands across routes and respect prefers-reduced-motion.",
       "Do animate only transform, opacity, and clip-path inside useGSAP() scopes."
     ],
     "donts": [
       "Don't place tracked uppercase kickers or eyebrows above headings.",
       "Don't display phone numbers, fabricated metrics, or raw TODO strings in rendered UI.",
-      "Don't move a hovered card container itself on hover (hover:-translate-y-* belongs only on an inner surface child, never the hit target)."
+      "Don't move a hovered card container itself on hover (animate inner elements only)."
     ]
   }
 }

@@ -20,7 +20,10 @@ export function AboutView({ hasPortrait }: AboutViewProps) {
   return (
     <>
       {/* Bio + Portrait */}
-      <section className="surface-ink py-16 sm:py-24 border-b border-[var(--ink-border)]">
+      <section
+        data-shader-surface="ink"
+        className="surface-ink-stage py-16 sm:py-24 border-b border-[var(--ink-border)]"
+      >
         <div className="container-grid grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-7 flex flex-col gap-6">
             <h1
@@ -88,7 +91,8 @@ export function AboutView({ hasPortrait }: AboutViewProps) {
       {/* Technical Stack */}
       <section
         aria-labelledby="stack-heading"
-        className="surface-paper py-16 sm:py-24 border-b border-[var(--paper-border)]"
+        data-shader-surface="paper"
+        className="surface-paper-stage py-16 sm:py-24 border-b border-[var(--paper-border)]"
       >
         <div className="container-grid">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
@@ -177,7 +181,8 @@ export function AboutView({ hasPortrait }: AboutViewProps) {
       {/* Looking For */}
       <section
         aria-labelledby="looking-for-heading"
-        className="surface-ink py-16 sm:py-24"
+        data-shader-surface="ink"
+        className="surface-ink-stage py-16 sm:py-24"
       >
         <div className="container-grid grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7">

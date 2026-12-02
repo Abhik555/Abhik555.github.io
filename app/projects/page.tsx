@@ -18,7 +18,10 @@ export default function ProjectsPage() {
   }));
 
   return (
-    <section className="surface-ink py-16 sm:py-24">
+    <section
+      data-shader-surface="ink"
+      className="surface-ink-stage py-16 sm:py-24"
+    >
       <div className="container-grid">
         <div className="pb-12 sm:pb-16">
           <h1
