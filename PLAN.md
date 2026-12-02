@@ -17,11 +17,11 @@
 - [x] Run `tsc --noEmit`, `eslint .`, `next build`, and commit Phase 1
 
 ## Phase 2: Home (`/`)
-- [ ] Hero with viewport-wide `SplitText` character rise, role/availability lines, two magnetic CTAs, cursor-reactive gradient-descent contour canvas
-- [ ] Velocity-reactive infinite `SkillsMarquee` (`Observer` / `ScrollTrigger` skew + pause under reduced motion)
-- [ ] Selected work (`001`–`004`) stacked/pinned showcase with procedural SVG covers (`TransSketchGAN`, `SeriniBot`, `HandGesture`, `MaterialWeather`)
-- [ ] Experience teaser (Appiness + EXTION INFOTECH), scroll-scrubbed word-by-word About teaser, and Contact CTA with copy-to-clipboard email
-- [ ] Run `tsc --noEmit` and `eslint .`, commit Phase 2
+- [x] Hero with viewport-wide `SplitText` character rise, role/availability lines, two magnetic CTAs, cursor-reactive gradient-descent contour canvas
+- [x] Velocity-reactive infinite `SkillsMarquee` (`Observer` / `ScrollTrigger` skew + pause under reduced motion)
+- [x] Selected work (`001`–`004`) stacked/pinned showcase with procedural SVG covers (`TransSketchGAN`, `SeriniBot`, `HandGesture`, `MaterialWeather`)
+- [x] Experience teaser (Appiness + EXTION INFOTECH), scroll-scrubbed word-by-word About teaser, and Contact CTA with copy-to-clipboard email
+- [x] Run `tsc --noEmit` and `eslint .`, commit Phase 2
 
 ## Phase 3: Projects (`/projects` & `/projects/[slug]`)
 - [ ] Build `/projects` index with category filter chips (`All`, `Machine learning`, `Full-stack`, `Mobile`) using GSAP `Flip`
