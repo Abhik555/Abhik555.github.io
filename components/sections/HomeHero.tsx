@@ -298,12 +298,12 @@ export function HomeHero() {
         </div>
       </div>
 
-      {/* Cohesive Editorial Field Physics Rail */}
+      {/* Cohesive ASCII CLI Field Physics Rail */}
       <div className="container-grid relative z-10 pt-4 border-t border-[var(--ink-border)] flex flex-wrap items-center justify-between gap-3">
         <div
           role="group"
           aria-label="Vector field physics mode"
-          className="inline-flex items-center p-1 rounded-full border border-[var(--ink-border)] bg-[var(--ink-elevated)]/80"
+          className="inline-flex items-center p-1 rounded-[3px] border border-[var(--ink-border)] bg-[var(--ink-elevated)]/85 font-mono-tabular"
         >
           {FIELD_MODES.map((m) => {
             const active = fieldMode === m.id;
@@ -320,20 +320,21 @@ export function HomeHero() {
                 }}
                 data-cursor="link"
                 className={cn(
-                  "min-h-11 sm:min-h-8 px-3.5 rounded-full text-xs font-medium tracking-tight transition-colors cursor-pointer active:scale-95",
+                  "min-h-11 sm:min-h-8 px-3 rounded-[2px] text-xs font-medium tracking-tight transition-colors cursor-pointer active:scale-95 inline-flex items-center gap-1",
                   active
                     ? "bg-[var(--accent)] text-[var(--ink)] font-semibold"
                     : "text-[var(--ink-muted)] hover:text-[var(--ink-fg)]"
                 )}
               >
-                {m.label}
+                <span aria-hidden="true">{active ? ">" : "·"}</span>
+                <span>{m.label}</span>
               </button>
             );
           })}
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="hidden md:inline text-xs text-[var(--ink-muted)]">
+          <span className="hidden md:inline text-xs font-mono-tabular text-[var(--ink-muted)]">
             Hover headline glyphs or click field to ripple
           </span>
           <button
@@ -350,10 +351,12 @@ export function HomeHero() {
               triggerSparkBurst(cx, cy);
             }}
             data-cursor="link"
-            className="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-4 rounded-full border border-[var(--ink-border)] text-xs font-medium text-[var(--accent)] hover:border-[var(--accent)] active:scale-95 transition-[colors,transform] cursor-pointer"
+            className="group inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3.5 rounded-[3px] border border-[var(--ink-border)] bg-[var(--ink-elevated)]/75 font-mono-tabular text-xs font-medium text-[var(--accent)] hover:border-[var(--accent)] active:scale-95 transition-[colors,transform] cursor-pointer"
           >
+            <span aria-hidden="true">[</span>
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Vector burst</span>
+            <span aria-hidden="true">]</span>
           </button>
         </div>
       </div>

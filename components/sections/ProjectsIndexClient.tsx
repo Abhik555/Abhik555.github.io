@@ -140,13 +140,14 @@ export function ProjectsIndexClient({ projects }: ProjectsIndexClientProps) {
               onClick={() => handleFilter(category)}
               data-cursor="link"
               className={cn(
-                "min-h-11 px-4 rounded-full border text-sm font-medium transition-[colors,transform,opacity] duration-150 active:scale-[0.98] active:opacity-85 cursor-pointer",
+                "min-h-11 px-3.5 rounded-[3px] border font-mono-tabular text-xs sm:text-sm font-medium transition-[colors,transform,opacity] duration-150 active:scale-[0.98] active:opacity-85 cursor-pointer inline-flex items-center gap-1.5",
                 active
                   ? "bg-[var(--accent)] text-[var(--ink)] border-[var(--accent)]"
                   : "border-[var(--ink-border)] text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--ink-fg)]"
               )}
             >
-              {category}
+              <span aria-hidden="true">{active ? ">" : "·"}</span>
+              <span>{category}</span>
             </button>
           );
         })}
@@ -165,9 +166,11 @@ export function ProjectsIndexClient({ projects }: ProjectsIndexClientProps) {
           <button
             type="button"
             onClick={() => handleFilter("All")}
-            className="min-h-11 px-4 rounded-full border border-[var(--ink-border)] text-sm font-medium hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+            className="min-h-11 px-4 rounded-[3px] border border-[var(--ink-border)] font-mono-tabular text-xs sm:text-sm font-medium hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer inline-flex items-center gap-1.5"
           >
-            Show all entries
+            <span aria-hidden="true" className="text-[var(--accent)]">[</span>
+            <span>Show all entries</span>
+            <span aria-hidden="true" className="text-[var(--accent)]">]</span>
           </button>
         </div>
       ) : (

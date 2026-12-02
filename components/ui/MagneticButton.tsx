@@ -39,15 +39,44 @@ export function MagneticButton(props: LinkProps | ButtonProps) {
 
   const variantStyles =
     variant === "primary"
-      ? "bg-[var(--surface-accent)] text-[var(--ink)] border border-[var(--surface-accent)] hover:opacity-90"
+      ? "bg-[var(--surface-accent)] text-[var(--ink)] border border-[var(--surface-accent)] hover:opacity-92"
       : variant === "secondary"
-        ? "bg-transparent text-[var(--surface-fg)] border border-[var(--surface-border)] hover:border-[var(--surface-accent)] hover:text-[var(--surface-accent)]"
+        ? "bg-[var(--surface-bg)]/80 text-[var(--surface-fg)] border border-[var(--surface-border)] hover:border-[var(--surface-accent)] hover:text-[var(--surface-accent)]"
         : "bg-transparent text-[var(--surface-fg)] hover:text-[var(--surface-accent)]";
 
   const sharedClass = cn(
-    "inline-flex items-center justify-center gap-2.5 min-h-11 px-5 py-2.5 rounded-full text-sm font-medium tracking-tight transition-[colors,transform,opacity] duration-150 active:scale-[0.98] active:opacity-85 cursor-pointer select-none",
+    "group inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2 rounded-[3px] font-mono-tabular text-xs sm:text-sm font-medium tracking-tight transition-[colors,transform,opacity] duration-150 active:scale-[0.98] active:opacity-85 cursor-pointer select-none",
     variantStyles,
     className
+  );
+
+  const bracketColor =
+    variant === "primary"
+      ? "text-[var(--ink)]/70"
+      : "text-[var(--surface-accent)]";
+
+  const wrappedChildren = (
+    <>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "transition-transform duration-150 group-hover:-translate-x-0.5",
+          bracketColor
+        )}
+      >
+        [
+      </span>
+      <span className="inline-flex items-center gap-2">{children}</span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "transition-transform duration-150 group-hover:translate-x-0.5",
+          bracketColor
+        )}
+      >
+        ]
+      </span>
+    </>
   );
 
   if ("href" in props && props.href) {
@@ -70,7 +99,7 @@ export function MagneticButton(props: LinkProps | ButtonProps) {
           data-cursor="link"
           {...anchorRest}
         >
-          {children}
+          {wrappedChildren}
         </a>
       );
     }
@@ -84,8 +113,8 @@ export function MagneticButton(props: LinkProps | ButtonProps) {
         data-cursor="link"
         {...anchorRest}
       >
-        <span ref={ref as React.RefObject<HTMLSpanElement>} className="inline-flex items-center gap-2.5">
-          {children}
+        <span ref={ref as React.RefObject<HTMLSpanElement>} className="inline-flex items-center gap-2">
+          {wrappedChildren}
         </span>
       </TransitionLink>
     );
@@ -100,7 +129,7 @@ export function MagneticButton(props: LinkProps | ButtonProps) {
       data-cursor="link"
       {...buttonRest}
     >
-      {children}
+      {wrappedChildren}
     </button>
   );
 }

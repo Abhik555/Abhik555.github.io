@@ -130,13 +130,14 @@ export function AboutView({ hasPortrait }: AboutViewProps) {
                     onClick={() => setSelectedGroup(id)}
                     data-cursor="link"
                     className={cn(
-                      "min-h-11 px-4 rounded-full border text-sm font-medium transition-[colors,transform,opacity] duration-150 active:scale-[0.98] active:opacity-85 cursor-pointer",
+                      "min-h-11 px-3.5 rounded-[3px] border font-mono-tabular text-xs sm:text-sm font-medium transition-[colors,transform,opacity] duration-150 active:scale-[0.98] active:opacity-85 cursor-pointer inline-flex items-center gap-1.5",
                       active
                         ? "bg-[var(--ink)] text-[var(--ink-fg)] border-[var(--ink)]"
                         : "border-[var(--paper-border)] text-[var(--paper-muted)] hover:border-[var(--surface-accent)] hover:text-[var(--paper-fg)]"
                     )}
                   >
-                    {label}
+                    <span aria-hidden="true">{active ? ">" : "·"}</span>
+                    <span>{label}</span>
                   </button>
                 );
               })}

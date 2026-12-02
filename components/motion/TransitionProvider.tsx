@@ -13,12 +13,12 @@ import {
 } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Terminal } from "lucide-react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import { SITE_CONFIG } from "@/content/site";
 import { useScroll } from "@/components/motion/ScrollProvider";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { CliAsciiWindow } from "@/components/ui/CliAsciiWindow";
 
 interface FlipPayload {
   slug: string;
@@ -369,47 +369,25 @@ export function TransitionHost({ children }: { children: ReactNode }) {
       <div
         ref={curtainRef}
         aria-hidden="true"
-        className="fixed inset-0 z-[70] pointer-events-none flex items-center justify-center px-4 bg-[var(--ink)]/78 backdrop-blur-sm"
+        className="fixed inset-0 z-[70] pointer-events-none flex items-center justify-center px-4 bg-[var(--ink)]/82 backdrop-blur-sm"
         style={{
           visibility: "hidden",
           opacity: 0,
         }}
       >
-        <div
-          ref={windowRef}
-          className="w-full max-w-md rounded-xl border border-[var(--ink-border)] bg-[var(--ink)] text-[var(--ink-fg)] shadow-2xl overflow-hidden"
-        >
-          <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--ink-border)] bg-[var(--ink-elevated)] font-mono-tabular text-xs text-[var(--ink-muted)]">
-            <span className="inline-flex items-center gap-2">
-              <Terminal className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
-              <span>abhik@index :: loader</span>
-            </span>
-            <span className="text-[var(--accent)]">{curtainMeta.index}</span>
-          </div>
-
-          <div className="p-5 space-y-4 font-mono-tabular text-xs">
-            <div className="flex items-center gap-2 text-[var(--ink-fg)]">
-              <span className="text-[var(--accent)]">$</span>
-              <span ref={curtainLabelRef} className="truncate">
-                exec mount --route &quot;{curtainMeta.label.toLowerCase()}&quot; --idx{" "}
-                {curtainMeta.index}
-              </span>
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[var(--ink-muted)]">
-                <span>loading {curtainMeta.label} workspace</span>
-                <span className="text-[var(--accent)]">[200 OK]</span>
-              </div>
-              <div className="h-1.5 w-full rounded-full bg-[var(--ink-elevated)] border border-[var(--ink-border)] overflow-hidden">
-                <div
-                  ref={curtainBarRef}
-                  className="h-full w-full origin-left bg-[var(--accent)]"
-                  style={{ transform: "scaleX(0)" }}
-                />
-              </div>
-            </div>
-          </div>
+        <div ref={windowRef} className="w-full max-w-2xl">
+          <CliAsciiWindow
+            variant="index"
+            windowTitle="abhik@index :: loader"
+            badgeText={`MODULE ${curtainMeta.index}`}
+            eyebrowLine="Portfolio Router"
+            subtitleLine={`Preparing ${curtainMeta.label} view & WebGL2 shaders`}
+            statusLine={`Mounting section: ${curtainMeta.label}`}
+            branchLine={`~/portfolio-index/${curtainMeta.label.toLowerCase()} [⎇ main]`}
+            promptCommand={`exec mount --route "${curtainMeta.label.toLowerCase()}" --idx ${curtainMeta.index}`}
+            progressBarRef={curtainBarRef}
+            commandTextRef={curtainLabelRef}
+          />
         </div>
       </div>
 

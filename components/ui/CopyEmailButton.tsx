@@ -72,11 +72,12 @@ export function CopyEmailButton({ email, className }: CopyEmailButtonProps) {
       data-cursor="link"
       aria-live="polite"
       className={cn(
-        "inline-flex items-center gap-2 min-h-11 px-4 rounded-full border border-[var(--surface-border)] text-sm font-medium text-[var(--surface-fg)] hover:border-[var(--surface-accent)] hover:text-[var(--surface-accent)] active:scale-[0.98] active:opacity-85 transition-[colors,transform,opacity] duration-150 cursor-pointer",
+        "group inline-flex items-center gap-2 min-h-11 px-4 rounded-[3px] border border-[var(--surface-border)] bg-[var(--surface-bg)]/80 font-mono-tabular text-xs sm:text-sm font-medium text-[var(--surface-fg)] hover:border-[var(--surface-accent)] hover:text-[var(--surface-accent)] active:scale-[0.98] active:opacity-85 transition-[colors,transform,opacity] duration-150 cursor-pointer",
         copied && "border-[var(--surface-accent)] text-[var(--surface-accent)]",
         className
       )}
     >
+      <span aria-hidden="true" className="text-[var(--surface-accent)] transition-transform duration-150 group-hover:-translate-x-0.5">[</span>
       <span ref={iconWrapRef} className="inline-flex items-center justify-center">
         {copied ? (
           <Check className="w-4 h-4 text-[var(--surface-accent)]" aria-hidden="true" />
@@ -85,6 +86,7 @@ export function CopyEmailButton({ email, className }: CopyEmailButtonProps) {
         )}
       </span>
       <span>{copied ? "Copied email" : "Copy email"}</span>
+      <span aria-hidden="true" className="text-[var(--surface-accent)] transition-transform duration-150 group-hover:translate-x-0.5">]</span>
     </button>
   );
 }

@@ -110,10 +110,12 @@ export function AboutTeaser() {
             transitionIndex="03"
             transitionLabel="About"
             data-cursor="link"
-            className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full border border-[var(--ink-border)] text-sm font-medium hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[colors,transform] w-fit"
+            className="group inline-flex items-center gap-2 min-h-11 px-4 rounded-[3px] border border-[var(--ink-border)] bg-[var(--ink-elevated)]/70 font-mono-tabular text-xs sm:text-sm font-medium hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[colors,transform] w-fit"
           >
+            <span aria-hidden="true" className="text-[var(--accent)]">[</span>
             <span>Read background & stack</span>
             <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            <span aria-hidden="true" className="text-[var(--accent)]">]</span>
           </TransitionLink>
         </div>
 

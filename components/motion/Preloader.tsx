@@ -7,6 +7,7 @@ import { MOTION_EASE } from "@/lib/motion";
 import { useScroll } from "@/components/motion/ScrollProvider";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { SITE_CONFIG } from "@/content/site";
+import { CliAsciiWindow } from "@/components/ui/CliAsciiWindow";
 
 const SESSION_KEY = "ag_index_preloader_seen";
 const noopSubscribe = () => () => {};
@@ -24,7 +25,7 @@ export function Preloader() {
   const reducedMotion = useReducedMotion();
   const { stop, start } = useScroll();
   const overlayRef = useRef<HTMLDivElement | null>(null);
-  const pathRef = useRef<SVGPathElement | null>(null);
+  const windowRef = useRef<HTMLDivElement | null>(null);
 
   const shouldShowOnMount = useSyncExternalStore(
     noopSubscribe,
@@ -32,7 +33,7 @@ export function Preloader() {
     () => false
   );
   const [dismissed, setDismissed] = useState(false);
-  const [epoch, setEpoch] = useState("000");
+  const [progress, setProgress] = useState(0);
 
   const visible = shouldShowOnMount && !dismissed && !reducedMotion;
 
@@ -43,6 +44,7 @@ export function Preloader() {
       // Ignore storage failures
     }
     const overlay = overlayRef.current;
+    const win = windowRef.current;
     if (!overlay) {
       start();
       setDismissed(true);
@@ -50,29 +52,44 @@ export function Preloader() {
       return;
     }
 
-    gsap.killTweensOf(overlay);
-    gsap.to(overlay, {
-      clipPath: "inset(0% 0% 100% 0%)",
-      duration: 0.3,
-      ease: MOTION_EASE.transition,
+    gsap.killTweensOf([overlay, win]);
+    const tl = gsap.timeline({
       onComplete: () => {
         start();
         setDismissed(true);
         window.dispatchEvent(new CustomEvent("ag:preloader-done"));
       },
     });
+    if (win) {
+      tl.to(win, {
+        scale: 0.95,
+        rotateX: 8,
+        opacity: 0,
+        duration: 0.24,
+        ease: MOTION_EASE.transition,
+      });
+    }
+    tl.to(
+      overlay,
+      {
+        opacity: 0,
+        duration: 0.26,
+        ease: "power2.out",
+      },
+      0.04
+    );
   }, [start]);
 
   useGSAP(
     () => {
       if (!visible) return;
       const overlay = overlayRef.current;
-      const lossPath = pathRef.current;
+      const win = windowRef.current;
       if (!overlay) return;
 
       stop();
 
-      const hardCap = window.setTimeout(() => dismiss(), 1100);
+      const hardCap = window.setTimeout(() => dismiss(), 1200);
 
       const onKeyDown = (e: KeyboardEvent) => {
         if (e.key === "Escape") {
@@ -82,6 +99,15 @@ export function Preloader() {
       };
       window.addEventListener("keydown", onKeyDown);
 
+      if (win) {
+        gsap.set(win, { transformPerspective: 1200 });
+        gsap.fromTo(
+          win,
+          { scale: 0.94, rotateX: -6, opacity: 0.4 },
+          { scale: 1, rotateX: 0, opacity: 1, duration: 0.3, ease: MOTION_EASE.expo }
+        );
+      }
+
       const counter = { val: 0 };
       const tl = gsap.timeline({
         onComplete: () => {
@@ -90,34 +116,16 @@ export function Preloader() {
         },
       });
 
-      if (lossPath) {
-        gsap.set(lossPath, { drawSVG: "0%" });
-        tl.to(
-          lossPath,
-          {
-            drawSVG: "100%",
-            duration: 0.56,
-            ease: MOTION_EASE.expo,
-          },
-          0
-        );
-      }
-
-      tl.to(
-        counter,
-        {
-          val: 100,
-          duration: 0.56,
-          ease: "power2.out",
-          onUpdate: () => {
-            const n = Math.round(counter.val);
-            setEpoch(String(n).padStart(3, "0"));
-          },
+      tl.to(counter, {
+        val: 100,
+        duration: 0.65,
+        ease: "power2.out",
+        onUpdate: () => {
+          setProgress(Math.round(counter.val));
         },
-        0
-      );
+      });
 
-      tl.to({}, { duration: 0.05 });
+      tl.to({}, { duration: 0.08 });
 
       return () => {
         window.clearTimeout(hardCap);
@@ -130,77 +138,36 @@ export function Preloader() {
 
   if (!visible) return null;
 
+  const pctStr = String(progress).padStart(3, "0");
+
   return (
     <div
       ref={overlayRef}
       role="status"
       aria-label="Initializing portfolio index"
-      className="fixed inset-0 z-[80] flex flex-col justify-between bg-[var(--ink)] text-[var(--ink-fg)] p-6 sm:p-10"
-      style={{ clipPath: "inset(0% 0% 0% 0%)" }}
+      className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-[var(--ink)]/94 backdrop-blur-md text-[var(--ink-fg)]"
     >
-      <div className="flex items-center justify-between text-xs font-mono-tabular tracking-[0.16em] uppercase text-[var(--ink-muted)]">
-        <span>{SITE_CONFIG.monogram} · INDEX RUN</span>
-        <span>EPOCH {epoch} / 100</span>
-      </div>
-
-      <div className="mx-auto w-full max-w-md flex flex-col gap-5">
-        <div className="flex items-baseline justify-between">
-          <span className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
-            {SITE_CONFIG.name}
-          </span>
-          <span className="font-mono-tabular text-sm text-[var(--accent)]">
-            {epoch}%
-          </span>
-        </div>
-
-        <svg
-          viewBox="0 0 360 88"
-          className="w-full h-20 overflow-visible"
-          aria-hidden="true"
-        >
-          <line
-            x1="0"
-            y1="80"
-            x2="360"
-            y2="80"
-            stroke="oklch(0.30 0.012 150)"
-            strokeWidth="1"
-          />
-          <line
-            x1="0"
-            y1="10"
-            x2="0"
-            y2="80"
-            stroke="oklch(0.30 0.012 150)"
-            strokeWidth="1"
-          />
-          <path
-            ref={pathRef}
-            d="M 4 14 C 48 16, 72 56, 128 62 C 188 68, 232 74, 356 76"
-            fill="none"
-            stroke="oklch(0.67 0.20 38)"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </svg>
-
-        <div className="flex items-center justify-between text-xs font-mono-tabular text-[var(--ink-muted)]">
-          <span>CONVERGING WEIGHTS</span>
-          <span>LOSS ··· MIN</span>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between min-h-11">
-        <span className="text-xs font-mono-tabular text-[var(--ink-muted)]">
-          AI/ML · FULL-STACK
-        </span>
-        <button
-          type="button"
-          onClick={dismiss}
-          className="min-h-11 px-4 border border-[var(--ink-border)] text-xs font-mono-tabular tracking-[0.14em] uppercase transition-colors duration-200 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] opacity-100 cursor-pointer"
-        >
-          Skip run
-        </button>
+      <div ref={windowRef} className="w-full max-w-2xl">
+        <CliAsciiWindow
+          variant="abhik"
+          windowTitle="abhik@index :: init"
+          badgeText={`EPOCH ${pctStr}/100`}
+          eyebrowLine="Welcome to Abhik Ghosh's Portfolio"
+          subtitleLine={`${SITE_CONFIG.roleLine} · AI/ML & Full-Stack CLI`}
+          statusLine={`Session active as user: ${SITE_CONFIG.handle}`}
+          branchLine="~/portfolio-index [⎇ main]"
+          promptCommand={`boot --weights-epoch ${pctStr} --env production`}
+          progressPct={progress}
+          headerAction={
+            <button
+              type="button"
+              onClick={dismiss}
+              className="min-h-8 px-2.5 rounded-xs border border-[var(--ink-border)] text-xs font-mono-tabular text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95 transition-colors cursor-pointer"
+            >
+              [Esc] Skip
+            </button>
+          }
+        />
       </div>
     </div>
   );

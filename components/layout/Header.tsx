@@ -113,12 +113,12 @@ export function Header() {
               );
               movePillTo(activeEl ?? null);
             }}
-            className="hidden lg:flex items-center relative p-1 rounded-full border border-[var(--ink-border)] bg-[var(--ink-elevated)]/70"
+            className="hidden lg:flex items-center relative p-1 rounded-[3px] border border-[var(--ink-border)] bg-[var(--ink-elevated)]/70"
           >
             <span
               ref={pillRef}
               aria-hidden="true"
-              className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[var(--ink)] border border-[var(--accent)]/45 opacity-0"
+              className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-[2px] bg-[var(--ink)] border border-[var(--accent)]/60 opacity-0"
             />
             {SITE_CONFIG.nav.map((item) => {
               const active =
@@ -154,7 +154,7 @@ export function Header() {
                   }}
                   onFocus={(e) => movePillTo(e.currentTarget)}
                   className={cn(
-                    "relative z-10 inline-flex items-baseline gap-2 min-h-9 px-3.5 py-1.5 rounded-full text-sm transition-colors",
+                    "relative z-10 inline-flex items-baseline gap-2 min-h-9 px-3.5 py-1.5 rounded-[2px] text-sm transition-colors",
                     active
                       ? "text-[var(--ink-fg)]"
                       : "text-[var(--ink-muted)] hover:text-[var(--ink-fg)]"
@@ -178,26 +178,30 @@ export function Header() {
               onClick={openPalette}
               aria-label="Open quick jump palette (Ctrl or Cmd + K)"
               data-cursor="link"
-              className="inline-flex items-center justify-center gap-2 min-h-11 min-w-11 px-3 sm:px-3.5 rounded-full border border-[var(--ink-border)] text-xs text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--ink-fg)] active:scale-[0.98] transition-[colors,transform] duration-150 cursor-pointer"
+              className="group inline-flex items-center justify-center gap-1.5 min-h-11 min-w-11 px-3 sm:px-3.5 rounded-[3px] border border-[var(--ink-border)] bg-[var(--ink-elevated)]/60 font-mono-tabular text-xs text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--ink-fg)] active:scale-[0.98] transition-[colors,transform] duration-150 cursor-pointer"
             >
-              <Search className="w-4 h-4 text-[var(--accent)] shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline-flex items-center gap-1 font-mono-tabular leading-none">
+              <span aria-hidden="true" className="text-[var(--accent)]">[</span>
+              <Search className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline-flex items-center gap-1 leading-none">
                 <Command className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>K</span>
               </span>
+              <span aria-hidden="true" className="text-[var(--accent)]">]</span>
             </button>
 
             <a
               href={SITE_CONFIG.resumeHref}
               download
               data-cursor="link"
-              className="group hidden sm:inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full border border-[var(--ink-border)] text-sm font-medium text-[var(--ink-fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[colors,transform] duration-150"
+              className="group hidden sm:inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-[3px] border border-[var(--ink-border)] bg-[var(--ink-elevated)]/60 font-mono-tabular text-xs font-medium text-[var(--ink-fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[colors,transform] duration-150"
             >
+              <span aria-hidden="true" className="text-[var(--accent)]">[</span>
               <span>Résumé</span>
               <ArrowUpRight
-                className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 aria-hidden="true"
               />
+              <span aria-hidden="true" className="text-[var(--accent)]">]</span>
             </a>
 
             <button
@@ -208,12 +212,14 @@ export function Header() {
               aria-controls="mobile-nav-overlay"
               aria-label="Index navigation menu"
               data-cursor="link"
-              className="lg:hidden inline-flex items-center gap-2 min-h-11 min-w-11 px-3.5 rounded-full border border-[var(--ink-border)] text-sm font-medium hover:border-[var(--accent)] active:scale-[0.98] transition-[colors,transform] duration-150 cursor-pointer"
+              className="lg:hidden inline-flex items-center gap-2 min-h-11 min-w-11 px-3 rounded-[3px] border border-[var(--ink-border)] bg-[var(--ink-elevated)]/60 font-mono-tabular text-xs font-medium hover:border-[var(--accent)] active:scale-[0.98] transition-[colors,transform] duration-150 cursor-pointer"
             >
+              <span aria-hidden="true" className="text-[var(--accent)]">[</span>
               <Menu className="w-4 h-4" aria-hidden="true" />
-              <span className="font-mono-tabular text-xs uppercase tracking-[0.14em]">
+              <span className="uppercase tracking-[0.12em]">
                 Index
               </span>
+              <span aria-hidden="true" className="text-[var(--accent)]">]</span>
             </button>
           </div>
         </div>

@@ -205,10 +205,12 @@ export function MenuOverlay({ open, onClose, returnFocusRef }: MenuOverlayProps)
               animateAndClose();
               window.setTimeout(openPalette, 240);
             }}
-            className="inline-flex items-center gap-2 min-h-11 px-3.5 rounded-full border border-[var(--ink-border)] text-xs text-[var(--ink-fg)] hover:border-[var(--accent)] active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-11 px-3.5 rounded-[3px] border border-[var(--ink-border)] font-mono-tabular text-xs text-[var(--ink-fg)] hover:border-[var(--accent)] active:scale-95 cursor-pointer"
           >
+            <span aria-hidden="true" className="text-[var(--accent)]">[</span>
             <Search className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
             <span>Quick Jump</span>
+            <span aria-hidden="true" className="text-[var(--accent)]">]</span>
           </button>
           <button
             type="button"
@@ -216,10 +218,12 @@ export function MenuOverlay({ open, onClose, returnFocusRef }: MenuOverlayProps)
               toggleHud();
               animateAndClose();
             }}
-            className="inline-flex items-center gap-2 min-h-11 px-3.5 rounded-full border border-[var(--ink-border)] font-mono-tabular text-xs text-[var(--ink-fg)] hover:border-[var(--accent)] active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-11 px-3.5 rounded-[3px] border border-[var(--ink-border)] font-mono-tabular text-xs text-[var(--ink-fg)] hover:border-[var(--accent)] active:scale-95 cursor-pointer"
           >
+            <span aria-hidden="true" className="text-[var(--accent)]">[</span>
             <Grid3x3 className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
             <span>{hudActive ? "Hide Grid" : "12-Col Grid"}</span>
+            <span aria-hidden="true" className="text-[var(--accent)]">]</span>
           </button>
           <button
             type="button"
@@ -227,10 +231,12 @@ export function MenuOverlay({ open, onClose, returnFocusRef }: MenuOverlayProps)
               const r = e.currentTarget.getBoundingClientRect();
               triggerSparkBurst(r.left + r.width / 2, r.top);
             }}
-            className="inline-flex items-center gap-2 min-h-11 px-3.5 rounded-full border border-[var(--ink-border)] font-mono-tabular text-xs text-[var(--accent)] hover:border-[var(--accent)] active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-2 min-h-11 px-3.5 rounded-[3px] border border-[var(--ink-border)] font-mono-tabular text-xs text-[var(--accent)] hover:border-[var(--accent)] active:scale-95 cursor-pointer"
           >
+            <span aria-hidden="true">[</span>
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Spark FX</span>
+            <span aria-hidden="true">]</span>
           </button>
         </div>
 
@@ -238,10 +244,12 @@ export function MenuOverlay({ open, onClose, returnFocusRef }: MenuOverlayProps)
         <a
           href={SITE_CONFIG.resumeHref}
           download
-          className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full bg-[var(--accent)] text-[var(--ink)] font-medium text-sm w-fit"
+          className="inline-flex items-center gap-2 min-h-11 px-4 rounded-[3px] bg-[var(--accent)] text-[var(--ink)] font-mono-tabular font-medium text-xs sm:text-sm w-fit"
         >
+          <span aria-hidden="true" className="text-[var(--ink)]/70">[</span>
           <span>Download résumé</span>
           <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+          <span aria-hidden="true" className="text-[var(--ink)]/70">]</span>
         </a>
 
         <div className="flex flex-wrap items-center gap-4 text-sm text-[var(--ink-muted)]">

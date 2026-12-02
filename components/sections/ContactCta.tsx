@@ -88,10 +88,12 @@ export function ContactCta() {
             transitionIndex="04"
             transitionLabel="Contact"
             data-cursor="link"
-            className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full bg-[var(--ink)] text-[var(--ink-fg)] text-sm font-medium hover:bg-[var(--surface-accent)] hover:text-[var(--ink)] transition-colors"
+            className="group inline-flex items-center gap-2 min-h-11 px-4 rounded-[3px] bg-[var(--ink)] text-[var(--ink-fg)] font-mono-tabular text-xs sm:text-sm font-medium hover:bg-[var(--surface-accent)] hover:text-[var(--ink)] transition-colors"
           >
+            <span aria-hidden="true" className="opacity-70">[</span>
             <span>Open contact page</span>
             <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            <span aria-hidden="true" className="opacity-70">]</span>
           </TransitionLink>
 
           {activeSocials.map((social) => (
@@ -101,10 +103,12 @@ export function ContactCta() {
               target="_blank"
               rel="noopener noreferrer"
               data-cursor="link"
-              className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-full border border-[var(--paper-border)] bg-[var(--paper)]/70 text-sm font-medium hover:border-[var(--surface-accent)] hover:text-[var(--surface-accent)] transition-colors"
+              className="group inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-[3px] border border-[var(--paper-border)] bg-[var(--paper)]/80 font-mono-tabular text-xs sm:text-sm font-medium hover:border-[var(--surface-accent)] hover:text-[var(--surface-accent)] transition-colors"
             >
+              <span aria-hidden="true" className="text-[var(--surface-accent)]">[</span>
               <span>{social.label}</span>
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <span aria-hidden="true" className="text-[var(--surface-accent)]">]</span>
             </a>
           ))}
         </div>

@@ -190,10 +190,12 @@ export function SelectedWork({ projects }: SelectedWorkProps) {
             transitionIndex="01"
             transitionLabel="Projects"
             data-cursor="link"
-            className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full border border-[var(--ink-border)] text-sm font-medium hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[colors,transform] w-fit"
+            className="group inline-flex items-center gap-2 min-h-11 px-4 rounded-[3px] border border-[var(--ink-border)] bg-[var(--ink-elevated)]/70 font-mono-tabular text-xs sm:text-sm font-medium hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[colors,transform] w-fit"
           >
+            <span aria-hidden="true" className="text-[var(--accent)]">[</span>
             <span>All entries (001–004)</span>
             <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            <span aria-hidden="true" className="text-[var(--accent)]">]</span>
           </TransitionLink>
         </div>
 
@@ -290,10 +292,12 @@ export function SelectedWork({ projects }: SelectedWorkProps) {
                         flipSlug={project.slug}
                         flipSelector={`[data-home-cover="${project.slug}"]`}
                         data-cursor="view"
-                        className="inline-flex items-center gap-2 min-h-11 px-4 rounded-full bg-[var(--accent)] text-[var(--ink)] text-sm font-medium active:scale-[0.98] transition-transform"
+                        className="group inline-flex items-center gap-2 min-h-11 px-4 rounded-[3px] bg-[var(--accent)] text-[var(--ink)] font-mono-tabular text-xs sm:text-sm font-medium active:scale-[0.98] transition-transform"
                       >
+                        <span aria-hidden="true" className="text-[var(--ink)]/70">[</span>
                         <span>Open case study</span>
                         <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                        <span aria-hidden="true" className="text-[var(--ink)]/70">]</span>
                       </TransitionLink>
 
                       <button
@@ -304,14 +308,16 @@ export function SelectedWork({ projects }: SelectedWorkProps) {
                         }
                         data-cursor="link"
                         className={cn(
-                          "inline-flex items-center gap-2 min-h-11 px-4 rounded-full border text-xs font-medium active:scale-[0.98] transition-[colors,transform] cursor-pointer",
+                          "group inline-flex items-center gap-2 min-h-11 px-4 rounded-[3px] border font-mono-tabular text-xs font-medium active:scale-[0.98] transition-[colors,transform] cursor-pointer",
                           specOpen
                             ? "border-[var(--accent)] text-[var(--accent)] bg-[var(--ink)]"
-                            : "border-[var(--ink-border)] text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--ink-fg)]"
+                            : "border-[var(--ink-border)] bg-[var(--ink)]/60 text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--ink-fg)]"
                         )}
                       >
+                        <span aria-hidden="true" className="text-[var(--accent)]">[</span>
                         <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{specOpen ? "Hide note" : "Architecture"}</span>
+                        <span aria-hidden="true" className="text-[var(--accent)]">]</span>
                       </button>
                     </div>
 

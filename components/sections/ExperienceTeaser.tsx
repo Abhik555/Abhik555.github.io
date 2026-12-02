@@ -104,10 +104,12 @@ export function ExperienceTeaser() {
             transitionIndex="02"
             transitionLabel="Experience"
             data-cursor="link"
-            className="mt-2 inline-flex items-center gap-2 min-h-11 px-5 rounded-full border border-[var(--paper-border)] bg-[var(--paper)]/75 text-sm font-medium hover:border-[var(--surface-accent)] hover:text-[var(--surface-accent)] transition-colors w-fit"
+            className="group mt-2 inline-flex items-center gap-2 min-h-11 px-4 rounded-[3px] border border-[var(--paper-border)] bg-[var(--paper)]/85 font-mono-tabular text-xs sm:text-sm font-medium hover:border-[var(--surface-accent)] hover:text-[var(--surface-accent)] transition-colors w-fit"
           >
+            <span aria-hidden="true" className="text-[var(--surface-accent)]">[</span>
             <span>Full timeline & credentials</span>
             <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            <span aria-hidden="true" className="text-[var(--surface-accent)]">]</span>
           </TransitionLink>
         </div>
 
