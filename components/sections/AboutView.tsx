@@ -107,30 +107,35 @@ export function AboutView({ hasPortrait }: AboutViewProps) {
             <div
               role="group"
               aria-label="Filter skill groups"
-              className="flex flex-wrap gap-2"
+              className="flex flex-wrap gap-3"
             >
-              {(["all", "languages", "frameworks", "tools"] as const).map(
-                (key) => {
-                  const active = selectedGroup === key;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setSelectedGroup(key)}
-                      data-cursor="link"
-                      className={cn(
-                        "min-h-11 px-4 rounded-full border text-xs font-mono-tabular uppercase tracking-[0.12em] transition-colors cursor-pointer",
-                        active
-                          ? "bg-[var(--ink)] text-[var(--ink-fg)] border-[var(--ink)]"
-                          : "border-[var(--paper-border)] text-[var(--paper-muted)] hover:border-[var(--surface-accent)] hover:text-[var(--paper-fg)]"
-                      )}
-                    >
-                      {key}
-                    </button>
-                  );
-                }
-              )}
+              {(
+                [
+                  { id: "all", label: "All" },
+                  { id: "languages", label: "Languages" },
+                  { id: "frameworks", label: "Frameworks" },
+                  { id: "tools", label: "Tools" },
+                ] as const
+              ).map(({ id, label }) => {
+                const active = selectedGroup === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedGroup(id)}
+                    data-cursor="link"
+                    className={cn(
+                      "min-h-11 px-4 rounded-full border text-sm font-medium transition-[colors,transform,opacity] duration-150 active:scale-[0.98] active:opacity-85 cursor-pointer",
+                      active
+                        ? "bg-[var(--ink)] text-[var(--ink-fg)] border-[var(--ink)]"
+                        : "border-[var(--paper-border)] text-[var(--paper-muted)] hover:border-[var(--surface-accent)] hover:text-[var(--paper-fg)]"
+                    )}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -146,7 +151,7 @@ export function AboutView({ hasPortrait }: AboutViewProps) {
                     "rounded-2xl border p-6 sm:p-8 transition-opacity duration-200",
                     highlighted
                       ? "opacity-100 border-[var(--paper-border)] bg-[var(--paper)]"
-                      : "opacity-40 border-[var(--paper-border)]"
+                      : "opacity-65 border-dashed border-[var(--paper-border)]"
                   )}
                 >
                   <h3 className="font-mono-tabular text-xs uppercase tracking-[0.14em] text-[var(--surface-accent)] mb-5">

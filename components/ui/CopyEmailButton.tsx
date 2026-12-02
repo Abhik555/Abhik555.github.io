@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { gsap } from "@/lib/gsap";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 
 interface CopyEmailButtonProps {
@@ -11,6 +13,9 @@ interface CopyEmailButtonProps {
 
 export function CopyEmailButton({ email, className }: CopyEmailButtonProps) {
   const [copied, setCopied] = useState(false);
+  const btnRef = useRef<HTMLButtonElement | null>(null);
+  const iconWrapRef = useRef<HTMLSpanElement | null>(null);
+  const reducedMotion = useReducedMotion();
 
   const handleCopy = async () => {
     let ok = false;
@@ -41,32 +46,45 @@ export function CopyEmailButton({ email, className }: CopyEmailButtonProps) {
 
     if (ok) {
       setCopied(true);
+      if (!reducedMotion && btnRef.current) {
+        gsap.fromTo(
+          btnRef.current,
+          { scale: 0.96 },
+          { scale: 1, duration: 0.28, ease: "back.out(2)" }
+        );
+      }
+      if (!reducedMotion && iconWrapRef.current) {
+        gsap.fromTo(
+          iconWrapRef.current,
+          { scale: 0.5, rotate: -20 },
+          { scale: 1, rotate: 0, duration: 0.3, ease: "back.out(2.4)" }
+        );
+      }
       window.setTimeout(() => setCopied(false), 2200);
     }
   };
 
   return (
     <button
+      ref={btnRef}
       type="button"
       onClick={handleCopy}
       data-cursor="link"
       aria-live="polite"
       className={cn(
-        "inline-flex items-center gap-2 min-h-11 px-4 rounded-full border border-[var(--surface-border)] text-sm font-medium text-[var(--surface-fg)] hover:border-[var(--surface-accent)] hover:text-[var(--surface-accent)] transition-colors cursor-pointer",
+        "inline-flex items-center gap-2 min-h-11 px-4 rounded-full border border-[var(--surface-border)] text-sm font-medium text-[var(--surface-fg)] hover:border-[var(--surface-accent)] hover:text-[var(--surface-accent)] active:scale-[0.98] active:opacity-85 transition-[colors,transform,opacity] duration-150 cursor-pointer",
+        copied && "border-[var(--surface-accent)] text-[var(--surface-accent)]",
         className
       )}
     >
-      {copied ? (
-        <>
+      <span ref={iconWrapRef} className="inline-flex items-center justify-center">
+        {copied ? (
           <Check className="w-4 h-4 text-[var(--surface-accent)]" aria-hidden="true" />
-          <span>Copied email</span>
-        </>
-      ) : (
-        <>
+        ) : (
           <Copy className="w-4 h-4" aria-hidden="true" />
-          <span>Copy email</span>
-        </>
-      )}
+        )}
+      </span>
+      <span>{copied ? "Copied email" : "Copy email"}</span>
     </button>
   );
 }

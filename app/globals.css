@@ -152,3 +152,19 @@ a {
     scroll-behavior: auto;
   }
 }
+
+@media (prefers-reduced-transparency: reduce) {
+  .header-glass {
+    backdrop-filter: none !important;
+    background-color: var(--ink) !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --ink-border: oklch(0.46 0.012 150);
+    --ink-muted: oklch(0.84 0.012 130);
+    --paper-border: oklch(0.62 0.015 95);
+    --paper-muted: oklch(0.30 0.014 130);
+  }
+}

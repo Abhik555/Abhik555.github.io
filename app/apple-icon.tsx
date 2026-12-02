@@ -19,7 +19,6 @@ export default function AppleIcon() {
           fontSize: 78,
           fontWeight: 700,
           letterSpacing: "-0.04em",
-          borderRadius: 32,
         }}
       >
         {SITE_CONFIG.monogram}

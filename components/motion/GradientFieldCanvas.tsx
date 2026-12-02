@@ -4,10 +4,47 @@ import { useEffect, useRef } from "react";
 import { useIsFinePointer } from "@/hooks/useIsFinePointer";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
-export function GradientFieldCanvas() {
+export type FieldMode = "attract" | "repel";
+
+interface GradientFieldCanvasProps {
+  mode?: FieldMode;
+  pulseSignal?: { x: number; y: number; id: number } | null;
+}
+
+interface Ripple {
+  x: number;
+  y: number;
+  born: number;
+}
+
+export function GradientFieldCanvas({
+  mode = "attract",
+  pulseSignal = null,
+}: GradientFieldCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const modeRef = useRef<FieldMode>(mode);
+  const ripplesRef = useRef<Ripple[]>([]);
+  const triggerRef = useRef<(() => void) | null>(null);
   const isFine = useIsFinePointer();
   const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    modeRef.current = mode;
+    triggerRef.current?.();
+  }, [mode]);
+
+  useEffect(() => {
+    if (!pulseSignal || reducedMotion) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    ripplesRef.current.push({
+      x: pulseSignal.x - rect.left,
+      y: pulseSignal.y - rect.top,
+      born: performance.now(),
+    });
+    triggerRef.current?.();
+  }, [pulseSignal, reducedMotion]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -35,17 +72,25 @@ export function GradientFieldCanvas() {
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      draw();
+      draw(performance.now());
     };
 
-    const draw = () => {
+    const draw = (now: number) => {
       if (!width || !height) return;
       ctx.clearRect(0, 0, width, height);
 
       const cx = pointer.x * width;
       const cy = pointer.y * height;
+      const polarity = modeRef.current === "repel" ? -1 : 1;
+      // Match clock source with ripple `born` timestamps to prevent negative ages
+      const clock = Math.max(now, performance.now());
 
-      // Subtle contour rings around local minimum
+      // Clean expired ripples (> 1400ms)
+      ripplesRef.current = ripplesRef.current.filter(
+        (r) => clock - r.born < 1400
+      );
+
+      // Gradient-descent contour rings
       const rings = 7;
       for (let i = 1; i <= rings; i++) {
         const radius = i * Math.max(width, height) * 0.075;
@@ -61,15 +106,27 @@ export function GradientFieldCanvas() {
         );
         ctx.strokeStyle =
           i === 1
-            ? "rgba(235, 114, 71, 0.24)"
-            : `rgba(235, 232, 224, ${0.085 - i * 0.009})`;
+            ? "rgba(246, 91, 37, 0.36)"
+            : `rgba(241, 239, 230, ${0.12 - i * 0.011})`;
         ctx.lineWidth = 1;
         ctx.stroke();
       }
 
+      // Draw expanding click shockwaves (guarded against negative radius)
+      for (const r of ripplesRef.current) {
+        const age = Math.max(0, Math.min(1, (clock - r.born) / 1400));
+        const rad = age * 460;
+        if (rad <= 0.5) continue;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, rad, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(246, 91, 37, ${(1 - age) * 0.55})`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
       // Sparse warped gradient-descent lattice
-      const cols = width < 640 ? 10 : 18;
-      const rows = width < 640 ? 7 : 10;
+      const cols = width < 640 ? 11 : 22;
+      const rows = width < 640 ? 8 : 12;
       const stepX = width / (cols + 1);
       const stepY = height / (rows + 1);
 
@@ -80,25 +137,40 @@ export function GradientFieldCanvas() {
           const dx = cx - bx;
           const dy = cy - by;
           const dist = Math.hypot(dx, dy) || 1;
-          const pull = Math.exp(-dist / 260) * 18;
+          let pull = Math.exp(-dist / 260) * 22 * polarity;
+          let waveBoost = 0;
+
+          for (const rip of ripplesRef.current) {
+            const age = Math.max(0, Math.min(1, (clock - rip.born) / 1400));
+            const ripRadius = age * 460;
+            const rdx = bx - rip.x;
+            const rdy = by - rip.y;
+            const rDist = Math.hypot(rdx, rdy) || 1;
+            const band = Math.exp(-Math.abs(rDist - ripRadius) / 48);
+            const push = band * (1 - age) * 20;
+            pull += push;
+            waveBoost = Math.max(waveBoost, band * (1 - age));
+          }
+
           const px = bx + (dx / dist) * pull;
           const py = by + (dy / dist) * pull;
+          const isHot = dist < 220 || waveBoost > 0.25;
 
-          ctx.fillStyle =
-            dist < 220
-              ? "rgba(235, 114, 71, 0.34)"
-              : "rgba(235, 232, 224, 0.14)";
-          ctx.fillRect(px - 1, py - 1, 2, 2);
+          ctx.fillStyle = isHot
+            ? `rgba(246, 91, 37, ${Math.min(0.85, 0.36 + waveBoost * 0.5)})`
+            : "rgba(241, 239, 230, 0.16)";
+          ctx.fillRect(px - 1.25, py - 1.25, isHot ? 3 : 2, isHot ? 3 : 2);
         }
       }
     };
 
-    const animate = () => {
+    const animate = (now: number) => {
       if (!active) return;
-      pointer.x += (pointer.tx - pointer.x) * 0.08;
-      pointer.y += (pointer.ty - pointer.y) * 0.08;
-      draw();
+      pointer.x += (pointer.tx - pointer.x) * 0.1;
+      pointer.y += (pointer.ty - pointer.y) * 0.1;
+      draw(now);
       if (
+        ripplesRef.current.length > 0 ||
         Math.abs(pointer.tx - pointer.x) > 0.0008 ||
         Math.abs(pointer.ty - pointer.y) > 0.0008
       ) {
@@ -108,15 +180,18 @@ export function GradientFieldCanvas() {
       }
     };
 
+    const kick = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(animate);
+    };
+    triggerRef.current = kick;
+
     const onMove = (e: PointerEvent) => {
       if (document.hidden) return;
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       pointer.tx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
       pointer.ty = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(animate);
-      }
+      kick();
     };
 
     resize();
@@ -128,6 +203,7 @@ export function GradientFieldCanvas() {
 
     return () => {
       active = false;
+      triggerRef.current = null;
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
@@ -138,7 +214,7 @@ export function GradientFieldCanvas() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 w-full h-full opacity-90"
+      className="pointer-events-none absolute inset-0 w-full h-full opacity-95"
     />
   );
 }

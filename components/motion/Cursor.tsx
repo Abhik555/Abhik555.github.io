@@ -98,7 +98,7 @@ export function Cursor() {
       }}
     >
       {(isView || isDrag) && (
-        <span className="font-mono-tabular text-[11px] font-medium tracking-[0.14em] uppercase">
+        <span className="font-mono-tabular text-xs font-medium tracking-[0.14em] uppercase">
           {isDrag ? "Drag" : "View"}
         </span>
       )}

@@ -274,7 +274,7 @@ export function ProjectCover({
       ) : (
         <ProceduralArtwork variant={variant} />
       )}
-      <span className="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded bg-[var(--ink)]/85 border border-[var(--ink-border)] font-mono-tabular text-[11px] tracking-[0.14em] uppercase text-[var(--ink-fg)]">
+      <span className="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded bg-[var(--ink)]/85 border border-[var(--ink-border)] font-mono-tabular text-xs tracking-[0.14em] uppercase text-[var(--ink-fg)]">
         {index}
       </span>
     </div>

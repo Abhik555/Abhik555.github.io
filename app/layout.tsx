@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Geist_Mono, Hanken_Grotesk } from "next/font/google";
+import { Bricolage_Grotesque, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SITE_CONFIG } from "@/content/site";
 import { ScrollProvider } from "@/components/motion/ScrollProvider";
 import { TransitionHost } from "@/components/motion/TransitionProvider";
+import { UtilityCommandLayer } from "@/components/dev/UtilityCommandLayer";
 import { Preloader } from "@/components/motion/Preloader";
 import { Cursor } from "@/components/motion/Cursor";
 import { SkipLink } from "@/components/layout/SkipLink";
@@ -22,7 +23,7 @@ const hanken = Hanken_Grotesk({
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
   display: "swap",
@@ -66,14 +67,16 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <ScrollProvider>
           <TransitionHost>
-            <SkipLink />
-            <Preloader />
-            <Cursor />
-            <Header />
-            <main id="main-content" className="flex-1">
-              {children}
-            </main>
-            <Footer />
+            <UtilityCommandLayer>
+              <SkipLink />
+              <Preloader />
+              <Cursor />
+              <Header />
+              <main id="main-content" className="flex-1">
+                {children}
+              </main>
+              <Footer />
+            </UtilityCommandLayer>
           </TransitionHost>
         </ScrollProvider>
       </body>

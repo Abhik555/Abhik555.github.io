@@ -2,23 +2,29 @@
 
 import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { Draggable, gsap, ScrollTrigger } from "@/lib/gsap";
 import { MOTION_MEDIA } from "@/lib/motion";
 import { PROFILE_CONTENT } from "@/content/profile";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 export function SkillsMarquee() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const trackRef = useRef<HTMLDivElement | null>(null);
+  const trackARef = useRef<HTMLDivElement | null>(null);
+  const trackBRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = useReducedMotion();
 
-  const allSkills = PROFILE_CONTENT.skillGroups.flatMap((group) => group.items);
+  const rowA = PROFILE_CONTENT.skillGroups[0].items; // Languages
+  const rowB = [
+    ...PROFILE_CONTENT.skillGroups[1].items,
+    ...PROFILE_CONTENT.skillGroups[2].items,
+  ]; // Frameworks + Tools
 
   useGSAP(
     () => {
       const section = sectionRef.current;
-      const track = trackRef.current;
-      if (!section || !track) return;
+      const trackA = trackARef.current;
+      const trackB = trackBRef.current;
+      if (!section || !trackA || !trackB) return;
 
       const mm = gsap.matchMedia();
       mm.add(
@@ -30,18 +36,37 @@ export function SkillsMarquee() {
           const { active, desktop } = ctx.conditions ?? {};
           if (!active) return;
 
-          const loop = gsap.to(track, {
+          const loopA = gsap.to(trackA, {
             xPercent: -50,
-            duration: desktop ? 26 : 32,
+            duration: desktop ? 24 : 30,
             ease: "none",
             repeat: -1,
           });
 
-          const skewTo = gsap.quickTo(track, "skewX", {
+          const loopB = gsap.fromTo(
+            trackB,
+            { xPercent: -50 },
+            {
+              xPercent: 0,
+              duration: desktop ? 28 : 34,
+              ease: "none",
+              repeat: -1,
+            }
+          );
+
+          const skewA = gsap.quickTo(trackA, "skewX", {
             duration: 0.35,
             ease: "power3.out",
           });
-          const scaleTo = gsap.quickTo(loop, "timeScale", {
+          const skewB = gsap.quickTo(trackB, "skewX", {
+            duration: 0.35,
+            ease: "power3.out",
+          });
+          const scaleA = gsap.quickTo(loopA, "timeScale", {
+            duration: 0.3,
+            ease: "power2.out",
+          });
+          const scaleB = gsap.quickTo(loopB, "timeScale", {
             duration: 0.3,
             ease: "power2.out",
           });
@@ -52,34 +77,62 @@ export function SkillsMarquee() {
             trigger: section,
             start: "top bottom",
             end: "bottom top",
-            onEnter: () => loop.play(),
-            onEnterBack: () => loop.play(),
-            onLeave: () => loop.pause(),
-            onLeaveBack: () => loop.pause(),
+            onEnter: () => {
+              loopA.play();
+              loopB.play();
+            },
+            onEnterBack: () => {
+              loopA.play();
+              loopB.play();
+            },
+            onLeave: () => {
+              loopA.pause();
+              loopB.pause();
+            },
+            onLeaveBack: () => {
+              loopA.pause();
+              loopB.pause();
+            },
             onUpdate: (self) => {
               const velocity = self.getVelocity();
               const clampedSkew = gsap.utils.clamp(-4, 4, velocity / 420);
               const speedBoost = gsap.utils.clamp(
                 1,
-                2.6,
-                1 + Math.abs(velocity) / 900
+                2.8,
+                1 + Math.abs(velocity) / 800
               );
-              skewTo(clampedSkew);
-              scaleTo(speedBoost);
+              skewA(clampedSkew);
+              skewB(-clampedSkew);
+              scaleA(speedBoost);
+              scaleB(speedBoost);
 
               window.clearTimeout(resetTimer);
               resetTimer = window.setTimeout(() => {
-                skewTo(0);
-                scaleTo(1);
+                skewA(0);
+                skewB(0);
+                scaleA(1);
+                scaleB(1);
               }, 140);
             },
           });
 
+          // Interactive grab/throw momentum on desktop
+          const dragA = desktop
+            ? Draggable.create(trackA, {
+                type: "x",
+                inertia: true,
+                onPress: () => loopA.pause(),
+                onRelease: () => loopA.play(),
+              })
+            : [];
+
           return () => {
             window.clearTimeout(resetTimer);
+            dragA.forEach((d) => d.kill());
             st.kill();
-            loop.kill();
-            gsap.set(track, { clearProps: "transform" });
+            loopA.kill();
+            loopB.kill();
+            gsap.set([trackA, trackB], { clearProps: "transform" });
           };
         }
       );
@@ -95,12 +148,12 @@ export function SkillsMarquee() {
     >
       <div className="container-grid mb-4 flex items-center justify-between text-xs font-mono-tabular uppercase tracking-[0.14em] text-[var(--paper-muted)]">
         <span>STACK · LANGUAGES, FRAMEWORKS, TOOLS</span>
-        <span>{allSkills.length} INSTRUMENTS</span>
+        <span>{rowA.length + rowB.length} INSTRUMENTS · DRAG OR SCROLL</span>
       </div>
 
       {reducedMotion ? (
         <div className="container-grid flex flex-wrap gap-2.5">
-          {allSkills.map((skill) => (
+          {[...rowA, ...rowB].map((skill) => (
             <span
               key={skill}
               className="px-3.5 py-1.5 rounded-full border border-[var(--paper-border)] text-sm font-medium text-[var(--paper-fg)]"
@@ -110,28 +163,59 @@ export function SkillsMarquee() {
           ))}
         </div>
       ) : (
-        <div className="relative flex overflow-hidden select-none">
-          <div ref={trackRef} className="flex w-max items-center will-change-transform">
-            {[0, 1].map((dup) => (
-              <div
-                key={dup}
-                aria-hidden={dup === 1 ? "true" : undefined}
-                className="flex items-center gap-6 sm:gap-10 pr-6 sm:pr-10"
-              >
-                {allSkills.map((skill) => (
-                  <span
-                    key={`${dup}-${skill}`}
-                    className="inline-flex items-center gap-6 sm:gap-10 font-display text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--paper-fg)] whitespace-nowrap"
-                  >
-                    <span>{skill}</span>
+        <div className="space-y-3 select-none">
+          {/* Row A: Languages (draggable on desktop) */}
+          <div className="relative flex overflow-hidden" data-cursor="drag">
+            <div ref={trackARef} className="flex w-max items-center will-change-transform">
+              {[0, 1].map((dup) => (
+                <div
+                  key={dup}
+                  aria-hidden={dup === 1 ? "true" : undefined}
+                  className="flex items-center gap-6 sm:gap-10 pr-6 sm:pr-10"
+                >
+                  {rowA.map((skill) => (
                     <span
-                      aria-hidden="true"
-                      className="w-2 h-2 rounded-full bg-[var(--surface-accent)]"
-                    />
-                  </span>
-                ))}
-              </div>
-            ))}
+                      key={`${dup}-${skill}`}
+                      className="inline-flex items-center gap-6 sm:gap-10 font-display text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--paper-fg)] whitespace-nowrap hover:text-[var(--surface-accent)] transition-colors"
+                    >
+                      <span>{skill}</span>
+                      <span
+                        aria-hidden="true"
+                        className="w-2 h-2 rounded-full bg-[var(--surface-accent)]"
+                      />
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Row B: Frameworks & Tools counter-scroll */}
+          <div className="relative flex overflow-hidden">
+            <div ref={trackBRef} className="flex w-max items-center will-change-transform">
+              {[0, 1].map((dup) => (
+                <div
+                  key={dup}
+                  aria-hidden={dup === 1 ? "true" : undefined}
+                  className="flex items-center gap-5 sm:gap-8 pr-5 sm:pr-8"
+                >
+                  {rowB.map((skill) => (
+                    <span
+                      key={`${dup}-${skill}`}
+                      className="inline-flex items-center gap-5 sm:gap-8 font-sans text-lg sm:text-2xl font-medium tracking-tight text-[var(--paper-muted)] whitespace-nowrap hover:text-[var(--paper-fg)] transition-colors"
+                    >
+                      <span>{skill}</span>
+                      <span
+                        aria-hidden="true"
+                        className="font-mono-tabular text-xs text-[var(--surface-accent)]"
+                      >
+                        /
+                      </span>
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}

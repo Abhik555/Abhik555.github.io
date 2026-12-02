@@ -2,9 +2,14 @@
 
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
+import { Draggable } from "gsap/Draggable";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { Flip } from "gsap/Flip";
+import { InertiaPlugin } from "gsap/InertiaPlugin";
+import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import { Observer } from "gsap/Observer";
+import { Physics2DPlugin } from "gsap/Physics2DPlugin";
+import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 
@@ -17,6 +22,11 @@ export function registerGsapPlugins() {
     SplitText,
     Flip,
     DrawSVGPlugin,
+    Draggable,
+    InertiaPlugin,
+    MotionPathPlugin,
+    Physics2DPlugin,
+    ScrambleTextPlugin,
     CustomEase,
     Observer
   );
@@ -33,6 +43,11 @@ export {
   SplitText,
   Flip,
   DrawSVGPlugin,
+  Draggable,
+  InertiaPlugin,
+  MotionPathPlugin,
+  Physics2DPlugin,
+  ScrambleTextPlugin,
   CustomEase,
   Observer,
 };

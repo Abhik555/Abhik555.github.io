@@ -61,6 +61,8 @@ export function TransitionHost({ children }: { children: ReactNode }) {
   const reducedMotion = useReducedMotion();
 
   const curtainRef = useRef<HTMLDivElement | null>(null);
+  const curtainLabelRef = useRef<HTMLSpanElement | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
   const mainWrapRef = useRef<HTMLDivElement | null>(null);
   const lockRef = useRef(false);
   const pendingNavRef = useRef(false);
@@ -111,10 +113,11 @@ export function TransitionHost({ children }: { children: ReactNode }) {
       setIsTransitioning(true);
 
       const resolved = resolveRouteLabel(targetPath);
-      setCurtainMeta({
+      const nextMeta = {
         index: meta?.index ?? resolved.index,
         label: meta?.label ?? resolved.label,
-      });
+      };
+      setCurtainMeta(nextMeta);
 
       if (meta?.flip) {
         flipPayloadRef.current = meta.flip;
@@ -124,6 +127,16 @@ export function TransitionHost({ children }: { children: ReactNode }) {
 
       const curtain = curtainRef.current;
       const mainWrap = mainWrapRef.current;
+      const bar = progressBarRef.current;
+
+      if (bar) {
+        gsap.killTweensOf(bar);
+        gsap.fromTo(
+          bar,
+          { scaleX: 0, opacity: 1 },
+          { scaleX: 0.72, duration: reducedMotion ? 0.14 : 0.36, ease: "power3.out" }
+        );
+      }
 
       if (reducedMotion || !curtain) {
         if (mainWrap) {
@@ -145,9 +158,19 @@ export function TransitionHost({ children }: { children: ReactNode }) {
         visibility: "visible",
         clipPath: "inset(100% 0% 0% 0%)",
       });
+      if (curtainLabelRef.current) {
+        gsap.to(curtainLabelRef.current, {
+          duration: 0.32,
+          scrambleText: {
+            text: nextMeta.label,
+            chars: "01_/<>{}",
+            speed: 0.85,
+          },
+        });
+      }
       gsap.to(curtain, {
         clipPath: "inset(0% 0% 0% 0%)",
-        duration: 0.42,
+        duration: 0.38,
         ease: MOTION_EASE.transition,
         onComplete: () => {
           router.push(href);
@@ -179,6 +202,19 @@ export function TransitionHost({ children }: { children: ReactNode }) {
 
     const curtain = curtainRef.current;
     const mainWrap = mainWrapRef.current;
+    const bar = progressBarRef.current;
+
+    if (bar) {
+      gsap.killTweensOf(bar);
+      gsap.to(bar, {
+        scaleX: 1,
+        duration: 0.22,
+        ease: "power2.out",
+        onComplete: () => {
+          gsap.to(bar, { opacity: 0, duration: 0.2, delay: 0.08 });
+        },
+      });
+    }
 
     if (reducedMotion || !curtain) {
       if (curtain) {
@@ -268,6 +304,14 @@ export function TransitionHost({ children }: { children: ReactNode }) {
     <TransitionContext.Provider
       value={{ navigate, consumeFlip, isTransitioning }}
     >
+      {/* Top CLI route progress scanline */}
+      <div
+        ref={progressBarRef}
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 h-[2px] z-[92] origin-left bg-[var(--accent)] pointer-events-none opacity-0"
+        style={{ transform: "scaleX(0)" }}
+      />
+
       <div ref={mainWrapRef} className="min-h-screen flex flex-col">
         {children}
       </div>
@@ -281,13 +325,23 @@ export function TransitionHost({ children }: { children: ReactNode }) {
           clipPath: "inset(100% 0% 0% 0%)",
         }}
       >
-        <div className="flex items-baseline gap-4 px-6">
-          <span className="font-mono-tabular text-sm tracking-[0.18em] uppercase text-[var(--accent)]">
-            {curtainMeta.index}
-          </span>
-          <span className="font-display text-4xl sm:text-6xl font-semibold tracking-tight">
-            {curtainMeta.label}
-          </span>
+        <div className="flex flex-col items-start gap-2.5 px-6 max-w-xl">
+          <div className="flex items-center gap-2 font-mono-tabular text-xs tracking-[0.16em] uppercase text-[var(--ink-muted)]">
+            <span className="text-[var(--accent)]">$ cd</span>
+            <span>~/{curtainMeta.label.toLowerCase()}</span>
+            <span className="text-[var(--accent)]">· [200 OK]</span>
+          </div>
+          <div className="flex items-baseline gap-4">
+            <span className="font-mono-tabular text-sm tracking-[0.18em] uppercase text-[var(--accent)]">
+              {curtainMeta.index}
+            </span>
+            <span
+              ref={curtainLabelRef}
+              className="font-display text-4xl sm:text-6xl font-semibold tracking-tight"
+            >
+              {curtainMeta.label}
+            </span>
+          </div>
         </div>
       </div>
 

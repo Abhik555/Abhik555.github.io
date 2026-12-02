@@ -45,7 +45,7 @@ export function MagneticButton(props: LinkProps | ButtonProps) {
         : "bg-transparent text-[var(--surface-fg)] hover:text-[var(--surface-accent)]";
 
   const sharedClass = cn(
-    "inline-flex items-center justify-center gap-2.5 min-h-11 px-5 py-2.5 rounded-full text-sm font-medium tracking-tight transition-colors duration-200 cursor-pointer select-none",
+    "inline-flex items-center justify-center gap-2.5 min-h-11 px-5 py-2.5 rounded-full text-sm font-medium tracking-tight transition-[colors,transform,opacity] duration-150 active:scale-[0.98] active:opacity-85 cursor-pointer select-none",
     variantStyles,
     className
   );

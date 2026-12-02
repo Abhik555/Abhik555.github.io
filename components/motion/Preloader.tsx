@@ -32,7 +32,6 @@ export function Preloader() {
     () => false
   );
   const [dismissed, setDismissed] = useState(false);
-  const [showSkip, setShowSkip] = useState(false);
   const [epoch, setEpoch] = useState("000");
 
   const visible = shouldShowOnMount && !dismissed && !reducedMotion;
@@ -73,8 +72,15 @@ export function Preloader() {
 
       stop();
 
-      const skipTimer = window.setTimeout(() => setShowSkip(true), 250);
       const hardCap = window.setTimeout(() => dismiss(), 1100);
+
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          dismiss();
+        }
+      };
+      window.addEventListener("keydown", onKeyDown);
 
       const counter = { val: 0 };
       const tl = gsap.timeline({
@@ -114,8 +120,8 @@ export function Preloader() {
       tl.to({}, { duration: 0.05 });
 
       return () => {
-        window.clearTimeout(skipTimer);
         window.clearTimeout(hardCap);
+        window.removeEventListener("keydown", onKeyDown);
         start();
       };
     },
@@ -191,9 +197,7 @@ export function Preloader() {
         <button
           type="button"
           onClick={dismiss}
-          className={`min-h-11 px-4 border border-[var(--ink-border)] text-xs font-mono-tabular tracking-[0.14em] uppercase transition-opacity duration-200 hover:border-[var(--accent)] hover:text-[var(--accent)] ${
-            showSkip ? "opacity-100" : "opacity-0 pointer-events-none"
-          }`}
+          className="min-h-11 px-4 border border-[var(--ink-border)] text-xs font-mono-tabular tracking-[0.14em] uppercase transition-colors duration-200 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] opacity-100 cursor-pointer"
         >
           Skip run
         </button>

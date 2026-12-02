@@ -140,7 +140,7 @@ export function ProjectsIndexClient({ projects }: ProjectsIndexClientProps) {
               onClick={() => handleFilter(category)}
               data-cursor="link"
               className={cn(
-                "min-h-11 px-4 rounded-full border text-sm font-medium transition-colors cursor-pointer",
+                "min-h-11 px-4 rounded-full border text-sm font-medium transition-[colors,transform,opacity] duration-150 active:scale-[0.98] active:opacity-85 cursor-pointer",
                 active
                   ? "bg-[var(--accent)] text-[var(--ink)] border-[var(--accent)]"
                   : "border-[var(--ink-border)] text-[var(--ink-muted)] hover:border-[var(--accent)] hover:text-[var(--ink-fg)]"
@@ -190,7 +190,7 @@ export function ProjectsIndexClient({ projects }: ProjectsIndexClientProps) {
               }}
               className={cn(
                 "py-7 sm:py-9 transition-opacity duration-200",
-                isDimmed ? "lg:opacity-35" : "opacity-100"
+                isDimmed ? "lg:opacity-60" : "opacity-100"
               )}
             >
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-center">

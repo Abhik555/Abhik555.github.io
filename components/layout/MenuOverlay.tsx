@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { usePathname } from "next/navigation";
 import { useGSAP } from "@gsap/react";
-import { ArrowUpRight, X } from "lucide-react";
+import { ArrowUpRight, Grid3x3, Sparkles, Terminal, X } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { MOTION_DURATION, MOTION_EASE, MOTION_STAGGER } from "@/lib/motion";
 import { SITE_CONFIG } from "@/content/site";
 import { TransitionLink } from "@/components/motion/TransitionProvider";
 import { useScroll } from "@/components/motion/ScrollProvider";
+import { useUtility } from "@/components/dev/UtilityCommandLayer";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { isRealUrl } from "@/lib/utils";
 
@@ -24,6 +25,23 @@ export function MenuOverlay({ open, onClose, returnFocusRef }: MenuOverlayProps)
   const reducedMotion = useReducedMotion();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const { openPalette, toggleHud, hudActive, triggerSparkBurst } = useUtility();
+
+  const animateAndClose = useCallback(() => {
+    const dialog = dialogRef.current;
+    if (reducedMotion || !dialog) {
+      onClose();
+      return;
+    }
+    gsap.killTweensOf(dialog);
+    gsap.to(dialog, {
+      clipPath: "inset(0% 0% 100% 0%)",
+      opacity: 0.9,
+      duration: 0.24,
+      ease: MOTION_EASE.transition,
+      onComplete: onClose,
+    });
+  }, [onClose, reducedMotion]);
 
   useEffect(() => {
     if (!open) return;
@@ -33,7 +51,7 @@ export function MenuOverlay({ open, onClose, returnFocusRef }: MenuOverlayProps)
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        onClose();
+        animateAndClose();
         return;
       }
 
@@ -63,23 +81,37 @@ export function MenuOverlay({ open, onClose, returnFocusRef }: MenuOverlayProps)
       start();
       returnTarget?.focus();
     };
-  }, [open, onClose, returnFocusRef, start, stop]);
+  }, [open, animateAndClose, returnFocusRef, start, stop]);
 
   useGSAP(
     () => {
       if (!open || reducedMotion) return;
-      const items = dialogRef.current?.querySelectorAll("[data-menu-item]");
+      const dialog = dialogRef.current;
+      if (dialog) {
+        gsap.fromTo(
+          dialog,
+          { clipPath: "inset(0% 0% 100% 0%)" },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: 0.36,
+            ease: MOTION_EASE.transition,
+          }
+        );
+      }
+
+      const items = dialog?.querySelectorAll("[data-menu-item]");
       if (!items || items.length === 0) return;
 
       gsap.fromTo(
         items,
-        { y: 24, opacity: 0 },
+        { y: 20, opacity: 0 },
         {
           y: 0,
           opacity: 1,
           duration: MOTION_DURATION.base,
           ease: MOTION_EASE.expo,
           stagger: MOTION_STAGGER.tight,
+          delay: 0.08,
         }
       );
     },
@@ -100,35 +132,41 @@ export function MenuOverlay({ open, onClose, returnFocusRef }: MenuOverlayProps)
       className="fixed inset-0 z-[75] flex flex-col justify-between bg-[var(--ink)] text-[var(--ink-fg)] p-6 sm:p-10 overflow-y-auto"
     >
       <div className="flex items-center justify-between">
-        <span className="font-mono-tabular text-xs tracking-[0.16em] uppercase text-[var(--ink-muted)]">
-          {SITE_CONFIG.monogram} · INDEX NAVIGATION
+        <span className="inline-flex items-center gap-2 font-mono-tabular text-xs tracking-[0.16em] uppercase text-[var(--ink-muted)]">
+          <Terminal className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
+          <span>{SITE_CONFIG.monogram} · CLI NAV</span>
         </span>
         <button
           ref={closeBtnRef}
           type="button"
-          onClick={onClose}
+          onClick={animateAndClose}
           aria-label="Close navigation menu"
-          className="inline-flex items-center justify-center min-h-11 min-w-11 px-3.5 rounded-full border border-[var(--ink-border)] hover:border-[var(--accent)] transition-colors"
+          className="inline-flex items-center justify-center min-h-11 min-w-11 px-3.5 rounded-full border border-[var(--ink-border)] hover:border-[var(--accent)] active:scale-95 transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
 
-      <nav aria-label="Overlay navigation" className="my-10 flex flex-col gap-3">
+      <nav aria-label="Overlay navigation" className="my-8 flex flex-col gap-2">
         <TransitionLink
           href="/"
           transitionIndex="00"
           transitionLabel="Index"
-          onClick={onClose}
+          onClick={animateAndClose}
           data-menu-item
           aria-current={pathname === "/" ? "page" : undefined}
-          className="flex items-baseline gap-4 py-2 border-b border-[var(--ink-border)]"
+          className="flex items-baseline justify-between gap-4 py-3 border-b border-[var(--ink-border)] min-h-12"
         >
-          <span className="font-mono-tabular text-xs text-[var(--accent)]">
-            00
-          </span>
-          <span className="font-display text-3xl sm:text-5xl font-semibold tracking-tight">
-            Index
+          <div className="flex items-baseline gap-4">
+            <span className="font-mono-tabular text-xs text-[var(--accent)]">
+              00
+            </span>
+            <span className="font-display text-3xl sm:text-5xl font-semibold tracking-tight">
+              Index
+            </span>
+          </div>
+          <span className="font-mono-tabular text-xs text-[var(--ink-muted)]">
+            cd ~/
           </span>
         </TransitionLink>
 
@@ -141,23 +179,65 @@ export function MenuOverlay({ open, onClose, returnFocusRef }: MenuOverlayProps)
               href={item.href}
               transitionIndex={item.index}
               transitionLabel={item.label}
-              onClick={onClose}
+              onClick={animateAndClose}
               data-menu-item
               aria-current={active ? "page" : undefined}
-              className="flex items-baseline gap-4 py-2 border-b border-[var(--ink-border)]"
+              className="flex items-baseline justify-between gap-4 py-3 border-b border-[var(--ink-border)] min-h-12"
             >
-              <span className="font-mono-tabular text-xs text-[var(--accent)]">
-                {item.index}
-              </span>
-              <span className="font-display text-3xl sm:text-5xl font-semibold tracking-tight">
-                {item.label}
+              <div className="flex items-baseline gap-4">
+                <span className="font-mono-tabular text-xs text-[var(--accent)]">
+                  {item.index}
+                </span>
+                <span className="font-display text-3xl sm:text-5xl font-semibold tracking-tight">
+                  {item.label}
+                </span>
+              </div>
+              <span className="font-mono-tabular text-xs text-[var(--ink-muted)]">
+                cd ~{item.href}
               </span>
             </TransitionLink>
           );
         })}
       </nav>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-[var(--ink-border)]">
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              animateAndClose();
+              window.setTimeout(openPalette, 240);
+            }}
+            className="inline-flex items-center gap-2 min-h-11 px-3.5 rounded-full border border-[var(--ink-border)] font-mono-tabular text-xs text-[var(--ink-fg)] hover:border-[var(--accent)] active:scale-95 cursor-pointer"
+          >
+            <Terminal className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
+            <span>⌘K Palette</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              toggleHud();
+              animateAndClose();
+            }}
+            className="inline-flex items-center gap-2 min-h-11 px-3.5 rounded-full border border-[var(--ink-border)] font-mono-tabular text-xs text-[var(--ink-fg)] hover:border-[var(--accent)] active:scale-95 cursor-pointer"
+          >
+            <Grid3x3 className="w-3.5 h-3.5 text-[var(--accent)]" aria-hidden="true" />
+            <span>{hudActive ? "Hide Grid" : "12-Col Grid"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              triggerSparkBurst(r.left + r.width / 2, r.top);
+            }}
+            className="inline-flex items-center gap-2 min-h-11 px-3.5 rounded-full border border-[var(--ink-border)] font-mono-tabular text-xs text-[var(--accent)] hover:border-[var(--accent)] active:scale-95 cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Spark FX</span>
+          </button>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-[var(--ink-border)]">
         <a
           href={SITE_CONFIG.resumeHref}
           download
@@ -182,6 +262,7 @@ export function MenuOverlay({ open, onClose, returnFocusRef }: MenuOverlayProps)
               {social.label}
             </a>
           ))}
+        </div>
         </div>
       </div>
     </div>
