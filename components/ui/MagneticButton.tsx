@@ -1,0 +1,106 @@
+"use client";
+
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
+import { useMagnetic } from "@/hooks/useMagnetic";
+import { TransitionLink } from "@/components/motion/TransitionProvider";
+import { cn } from "@/lib/utils";
+
+type BaseProps = {
+  children: ReactNode;
+  className?: string;
+  variant?: "primary" | "secondary" | "ghost";
+  strength?: number;
+};
+
+type LinkProps = BaseProps &
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "className"> & {
+    href: string;
+    asLink?: true;
+    download?: boolean | string;
+    transitionLabel?: string;
+    transitionIndex?: string;
+  };
+
+type ButtonProps = BaseProps &
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> & {
+    href?: undefined;
+    asLink?: false;
+  };
+
+export function MagneticButton(props: LinkProps | ButtonProps) {
+  const {
+    children,
+    className,
+    variant = "primary",
+    strength = 0.22,
+    ...rest
+  } = props;
+  const ref = useMagnetic<HTMLElement>(strength);
+
+  const variantStyles =
+    variant === "primary"
+      ? "bg-[var(--surface-accent)] text-[var(--ink)] border border-[var(--surface-accent)] hover:opacity-90"
+      : variant === "secondary"
+        ? "bg-transparent text-[var(--surface-fg)] border border-[var(--surface-border)] hover:border-[var(--surface-accent)] hover:text-[var(--surface-accent)]"
+        : "bg-transparent text-[var(--surface-fg)] hover:text-[var(--surface-accent)]";
+
+  const sharedClass = cn(
+    "inline-flex items-center justify-center gap-2.5 min-h-11 px-5 py-2.5 rounded-full text-sm font-medium tracking-tight transition-colors duration-200 cursor-pointer select-none",
+    variantStyles,
+    className
+  );
+
+  if ("href" in props && props.href) {
+    const {
+      href,
+      download,
+      transitionLabel,
+      transitionIndex,
+      ...anchorRest
+    } = rest as Omit<LinkProps, keyof BaseProps>;
+    delete (anchorRest as { asLink?: unknown }).asLink;
+
+    if (download || href.startsWith("http") || href.startsWith("mailto:") || href.endsWith(".pdf")) {
+      return (
+        <a
+          ref={ref as React.RefObject<HTMLAnchorElement>}
+          href={href}
+          download={download}
+          className={sharedClass}
+          data-cursor="link"
+          {...anchorRest}
+        >
+          {children}
+        </a>
+      );
+    }
+
+    return (
+      <TransitionLink
+        href={href}
+        transitionLabel={transitionLabel}
+        transitionIndex={transitionIndex}
+        className={sharedClass}
+        data-cursor="link"
+        {...anchorRest}
+      >
+        <span ref={ref as React.RefObject<HTMLSpanElement>} className="inline-flex items-center gap-2.5">
+          {children}
+        </span>
+      </TransitionLink>
+    );
+  }
+
+  const buttonRest = rest as Omit<ButtonProps, keyof BaseProps>;
+  return (
+    <button
+      ref={ref as React.RefObject<HTMLButtonElement>}
+      type={buttonRest.type ?? "button"}
+      className={sharedClass}
+      data-cursor="link"
+      {...buttonRest}
+    >
+      {children}
+    </button>
+  );
+}

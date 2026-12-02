@@ -1,26 +1,143 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: oklch(0.16 0.01 150);
+  --ink-elevated: oklch(0.21 0.012 150);
+  --ink-border: oklch(0.30 0.012 150);
+  --ink-fg: oklch(0.95 0.012 95);
+  --ink-muted: oklch(0.73 0.012 130);
+
+  --paper: oklch(0.95 0.012 95);
+  --paper-elevated: oklch(0.91 0.014 95);
+  --paper-border: oklch(0.82 0.015 95);
+  --paper-fg: oklch(0.16 0.01 150);
+  --paper-muted: oklch(0.41 0.014 130);
+
+  --accent: oklch(0.67 0.20 38);
+  --accent-on-ink: oklch(0.67 0.20 38);
+  --accent-on-paper: oklch(0.48 0.19 36);
+  --accent-ink-fg: oklch(0.15 0.01 150);
+
+  /* Default surface variables (ink-first) */
+  --surface-bg: var(--ink);
+  --surface-elevated: var(--ink-elevated);
+  --surface-border: var(--ink-border);
+  --surface-fg: var(--ink-fg);
+  --surface-muted: var(--ink-muted);
+  --surface-accent: var(--accent-on-ink);
+
+  --background: var(--ink);
+  --foreground: var(--ink-fg);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-accent: var(--accent);
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.surface-ink {
+  --surface-bg: var(--ink);
+  --surface-elevated: var(--ink-elevated);
+  --surface-border: var(--ink-border);
+  --surface-fg: var(--ink-fg);
+  --surface-muted: var(--ink-muted);
+  --surface-accent: var(--accent-on-ink);
+  background-color: var(--surface-bg);
+  color: var(--surface-fg);
+}
+
+.surface-paper {
+  --surface-bg: var(--paper);
+  --surface-elevated: var(--paper-elevated);
+  --surface-border: var(--paper-border);
+  --surface-fg: var(--paper-fg);
+  --surface-muted: var(--paper-muted);
+  --surface-accent: var(--accent-on-paper);
+  background-color: var(--surface-bg);
+  color: var(--surface-fg);
+}
+
+html {
+  background-color: var(--ink);
+  color: var(--ink-fg);
+  color-scheme: dark;
+  scrollbar-color: var(--ink-border) var(--ink);
+  scrollbar-width: thin;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--ink);
+  color: var(--ink-fg);
+  font-family: var(--font-sans);
+  caret-color: var(--accent);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+a {
+  text-underline-offset: 0.22em;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ink);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ink-border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.container-grid {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3.2vw, 3.5rem);
+}
+
+/* SplitText mask wrapper helper */
+.split-line-mask {
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: top;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
