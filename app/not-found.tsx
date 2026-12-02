@@ -5,14 +5,11 @@ export default function NotFound() {
   return (
     <section className="surface-ink py-24 sm:py-32">
       <div className="container-grid flex flex-col gap-6">
-        <span className="font-mono-tabular text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
-          404 · ENTRY NOT FOUND
-        </span>
         <h1
           tabIndex={-1}
           className="font-display text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight max-w-[16ch] focus:outline-none"
         >
-          Route missing from index
+          404 · Route missing from index
         </h1>
         <p className="text-base sm:text-lg text-[var(--ink-muted)] max-w-[52ch] leading-relaxed">
           The page you requested does not match any indexed route. Return to the

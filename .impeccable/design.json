@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T15:47:00.000Z",
+  "title": "Design System: Abhik Ghosh — The Index",
+  "extensions": {
+    "colorMeta": {
+      "vermilion-accent": {
+        "role": "primary",
+        "displayName": "Vermilion Accent",
+        "canonical": "oklch(0.67 0.20 38)",
+        "tonalRamp": [
+          "oklch(0.26 0.10 38)",
+          "oklch(0.36 0.14 38)",
+          "oklch(0.48 0.19 36)",
+          "oklch(0.58 0.20 38)",
+          "oklch(0.67 0.20 38)",
+          "oklch(0.76 0.16 40)",
+          "oklch(0.85 0.10 42)",
+          "oklch(0.93 0.05 45)"
+        ]
+      },
+      "deep-ink": {
+        "role": "neutral",
+        "displayName": "Deep Ink",
+        "canonical": "oklch(0.16 0.01 150)",
+        "tonalRamp": [
+          "oklch(0.12 0.01 150)",
+          "oklch(0.16 0.01 150)",
+          "oklch(0.21 0.012 150)",
+          "oklch(0.30 0.012 150)",
+          "oklch(0.45 0.012 145)",
+          "oklch(0.62 0.012 135)",
+          "oklch(0.73 0.012 130)",
+          "oklch(0.88 0.012 110)"
+        ]
+      },
+      "warm-bone": {
+        "role": "neutral",
+        "displayName": "Warm Bone",
+        "canonical": "oklch(0.95 0.012 95)",
+        "tonalRamp": [
+          "oklch(0.32 0.014 95)",
+          "oklch(0.41 0.014 130)",
+          "oklch(0.55 0.014 95)",
+          "oklch(0.70 0.015 95)",
+          "oklch(0.82 0.015 95)",
+          "oklch(0.91 0.014 95)",
+          "oklch(0.95 0.012 95)",
+          "oklch(0.98 0.008 95)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Viewport-width home hero name." },
+      "headline": { "displayName": "Headline", "purpose": "Page titles and primary section headings." },
+      "title": { "displayName": "Title", "purpose": "Project entry titles and timeline headings." },
+      "body": { "displayName": "Body", "purpose": "Prose, summaries, bullets, and stack pills." },
+      "label": { "displayName": "Label", "purpose": "Tabular indices, epoch counters, and IST clock." }
+    },
+    "shadows": [
+      {
+        "name": "floating-preview",
+        "value": "0 25px 50px -12px rgba(0, 0, 0, 0.45)",
+        "purpose": "Cursor-tracking cover preview on /projects desktop hover."
+      }
+    ],
+    "motion": [
+      { "name": "duration-fast", "value": "0.3s", "purpose": "Magnetic pull and hover feedback." },
+      { "name": "duration-base", "value": "0.7s", "purpose": "SplitText char rise and Flip transitions." },
+      { "name": "duration-slow", "value": "1.2s", "purpose": "Count-up and macro editorial pacing." },
+      { "name": "ease-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Primary deceleration (indexExpo)." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Pill Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary high-contrast vermilion pill CTA with 44px touch floor.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Download résumé</a>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 20px; border-radius: 9999px; background: oklch(0.67 0.20 38); color: oklch(0.16 0.01 150); font-weight: 500; font-size: 0.875rem; text-decoration: none; transition: opacity 0.2s; } .ds-btn-primary:hover { opacity: 0.9; } .ds-btn-primary:focus-visible { outline: 2px solid oklch(0.67 0.20 38); outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Pill Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Hairline bordered pill CTA for secondary navigation and copy actions.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Say hello</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 20px; border-radius: 9999px; background: transparent; color: oklch(0.95 0.012 95); border: 1px solid oklch(0.30 0.012 150); font-weight: 500; font-size: 0.875rem; cursor: pointer; transition: border-color 0.2s, color 0.2s; } .ds-btn-secondary:hover { border-color: oklch(0.67 0.20 38); color: oklch(0.67 0.20 38); }"
+    },
+    {
+      "name": "Category Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Filter chip for /projects Flip reordering.",
+      "html": "<button class=\"ds-chip\" type=\"button\">Machine learning</button>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 9999px; border: 1px solid oklch(0.30 0.012 150); background: transparent; color: oklch(0.73 0.012 130); font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: all 0.2s; } .ds-chip:hover { border-color: oklch(0.67 0.20 38); color: oklch(0.95 0.012 95); }"
+    },
+    {
+      "name": "Entry Card",
+      "kind": "card",
+      "refersTo": "card-entry",
+      "description": "Elevated ink surface card used for Selected Work entries.",
+      "html": "<article class=\"ds-card\"><h3>TransSketchGAN</h3><p>Multi-modal GAN synthesizing faces from sketches and text.</p></article>",
+      "css": ".ds-card { border-radius: 16px; border: 1px solid oklch(0.30 0.012 150); background: oklch(0.21 0.012 150); color: oklch(0.95 0.012 95); padding: 24px; transition: border-color 0.2s; } .ds-card:hover { border-color: oklch(0.67 0.20 38); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Index",
+    "overview": "This design system models an engineer's body of work as a precision lab notebook crossed with an editorial monograph. Rather than using generic dark-mode glow or developer card templates, pages alternate rhythmically between deep forest-charcoal ink bands and warm bone paper bands, anchored by a single vermilion signal color and strict tabular numbering (001–004 for work entries, 01–04 for primary navigation).",
+    "keyCharacteristics": [
+      "Dark-first polarity alternating deep ink and warm bone paper per section band.",
+      "Three-family typography pairing Bricolage Grotesque display, Hanken Grotesk UI/body, and Geist Mono tabular indices.",
+      "Procedural geometric SVG covers per project that automatically yield to real screenshots in public/projects/<slug>/.",
+      "Strict prefers-reduced-motion parity and 44px minimum touch targets across all controls."
+    ],
+    "rules": [
+      { "name": "The Alternating Band Rule", "body": "Adjacent full-width bands never share the same ground polarity; sections alternate between .surface-ink and .surface-paper so page rhythm reads without heavy drop shadows.", "section": "colors" },
+      { "name": "The Single Signal Rule", "body": "Vermilion is the only chromatic accent; never introduce secondary gradients, neon glows, or decorative halos.", "section": "colors" },
+      { "name": "The Mono Restraint Rule", "body": "Geist Mono is reserved for index numerals, counters, and timestamps—never used as decorative costume for prose or technology stack tags.", "section": "typography" },
+      { "name": "The Direct Heading Rule", "body": "Headings open their section directly; never place tracked uppercase eyebrow kickers above h1 or h2.", "section": "typography" },
+      { "name": "The Flat-By-Default Rule", "body": "Rest-state cards use a single 1px border and stepped surface tone with zero box shadows.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep all written copy in /content/*.ts data modules and pass typed props into components.",
+      "Do alternate .surface-ink and .surface-paper bands across routes and respect prefers-reduced-motion with >= 0.56 text contrast at rest.",
+      "Do animate only transform, opacity, and clip-path inside useGSAP() scopes."
+    ],
+    "donts": [
+      "Don't place tracked uppercase kickers or eyebrows above headings.",
+      "Don't display phone numbers, fabricated metrics, or raw TODO strings in rendered UI.",
+      "Don't move a hovered card container itself on hover (hover:-translate-y-* belongs only on an inner surface child, never the hit target)."
+    ]
+  }
+}

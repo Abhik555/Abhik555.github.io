@@ -211,15 +211,11 @@ export function ProjectsIndexClient({ projects }: ProjectsIndexClientProps) {
                     flipSlug={project.slug}
                     flipSelector={`[data-project-row-cover="${project.slug}"]`}
                     data-cursor="view"
-                    className="group inline-flex items-baseline gap-2"
+                    className="group block"
                   >
                     <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight group-hover:text-[var(--accent)] transition-colors">
                       {project.title}
                     </h2>
-                    <ArrowUpRight
-                      className="w-4 h-4 shrink-0 text-[var(--ink-muted)] group-hover:text-[var(--accent)] transition-colors"
-                      aria-hidden="true"
-                    />
                   </TransitionLink>
                   <p className="mt-2 text-base text-[var(--ink-muted)] max-w-[52ch] leading-relaxed">
                     {project.summary}

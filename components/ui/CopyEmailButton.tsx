@@ -13,10 +13,18 @@ export function CopyEmailButton({ email, className }: CopyEmailButtonProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
+    let ok = false;
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(email);
-      } else {
+        ok = true;
+      }
+    } catch {
+      ok = false;
+    }
+
+    if (!ok) {
+      try {
         const input = document.createElement("textarea");
         input.value = email;
         input.setAttribute("readonly", "");
@@ -24,13 +32,16 @@ export function CopyEmailButton({ email, className }: CopyEmailButtonProps) {
         input.style.left = "-9999px";
         document.body.appendChild(input);
         input.select();
-        document.execCommand("copy");
+        ok = document.execCommand("copy");
         document.body.removeChild(input);
+      } catch {
+        ok = false;
       }
+    }
+
+    if (ok) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      setCopied(false);
     }
   };
 
