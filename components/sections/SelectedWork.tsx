@@ -94,9 +94,9 @@ export function SelectedWork({ projects }: SelectedWorkProps) {
             <article
               key={project.slug}
               data-work-card
-              className="lg:sticky rounded-2xl border border-[var(--ink-border)] bg-[var(--ink-elevated)] p-6 sm:p-8 lg:p-10 transition-colors hover:border-[var(--accent)]/60"
+              className="lg:sticky rounded-2xl border border-[var(--ink-border)] bg-[var(--ink-elevated)] p-6 sm:p-8 transition-colors hover:border-[var(--accent)]/60"
               style={{
-                top: `calc(5.5rem + ${idx * 1.25}rem)`,
+                top: `calc(5.25rem + ${idx * 0.75}rem)`,
               }}
             >
               <TransitionLink

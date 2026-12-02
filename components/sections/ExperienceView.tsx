@@ -275,19 +275,21 @@ export function ExperienceView() {
             {CERTIFICATIONS.map((cert) => (
               <article
                 key={cert.id}
-                className="group rounded-2xl border border-[var(--paper-border)] bg-[var(--paper)] p-6 flex flex-col justify-between gap-5 transition-[transform,border-color] duration-200 hover:-translate-y-1 hover:border-[var(--surface-accent)]"
+                className="group rounded-2xl border border-[var(--paper-border)] bg-[var(--paper)] transition-colors duration-200 hover:border-[var(--surface-accent)]"
               >
-                <div className="flex items-center justify-between font-mono-tabular text-xs text-[var(--paper-muted)]">
-                  <span className="text-[var(--surface-accent)]">{cert.index}</span>
-                  <span>{cert.date}</span>
-                </div>
+                <div className="p-6 flex flex-col justify-between gap-5 h-full transition-transform duration-200 group-hover:-translate-y-0.5">
+                  <div className="flex items-center justify-between font-mono-tabular text-xs text-[var(--paper-muted)]">
+                    <span className="text-[var(--surface-accent)]">{cert.index}</span>
+                    <span>{cert.date}</span>
+                  </div>
 
-                <h3 className="font-display text-lg sm:text-xl font-semibold tracking-tight leading-snug">
-                  {cert.title}
-                </h3>
+                  <h3 className="font-display text-lg sm:text-xl font-semibold tracking-tight leading-snug">
+                    {cert.title}
+                  </h3>
 
-                <div className="pt-3 border-t border-[var(--paper-border)] text-sm font-medium text-[var(--paper-muted)] group-hover:text-[var(--paper-fg)] transition-colors">
-                  {cert.issuer}
+                  <div className="pt-3 border-t border-[var(--paper-border)] text-sm font-medium text-[var(--paper-muted)] group-hover:text-[var(--paper-fg)] transition-colors">
+                    {cert.issuer}
+                  </div>
                 </div>
               </article>
             ))}

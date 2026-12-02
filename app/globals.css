@@ -91,6 +91,17 @@ body {
   outline-offset: 3px;
 }
 
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
 a {
   text-underline-offset: 0.22em;
 }

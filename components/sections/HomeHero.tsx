@@ -39,40 +39,68 @@ export function HomeHero() {
           let split: SplitText | null = null;
           let cancelled = false;
 
-          document.fonts.ready.then(() => {
+          const playEntrance = () => {
             if (cancelled || !headingRef.current) return;
+            document.fonts.ready.then(() => {
+              if (cancelled || !headingRef.current) return;
 
-            split = SplitText.create(headingRef.current, {
-              type: "chars,words",
-              mask: "chars",
-              autoSplit: true,
-              onSplit(self) {
-                self.chars.forEach((ch) => {
-                  ch.setAttribute("aria-hidden", "true");
-                });
-                return gsap.from(self.chars, {
-                  yPercent: 110,
-                  duration: MOTION_DURATION.base,
-                  ease: MOTION_EASE.expo,
-                  stagger: 0.025,
-                  clearProps: "transform",
-                });
-              },
+              split?.revert();
+              split = SplitText.create(headingRef.current, {
+                type: "chars,words",
+                mask: "chars",
+                autoSplit: true,
+                onSplit(self) {
+                  self.chars.forEach((ch) => {
+                    ch.setAttribute("aria-hidden", "true");
+                  });
+                  return gsap.from(self.chars, {
+                    yPercent: 110,
+                    duration: MOTION_DURATION.base,
+                    ease: MOTION_EASE.expo,
+                    stagger: 0.025,
+                    clearProps: "transform",
+                  });
+                },
+              });
             });
-          });
 
-          const details = section.querySelectorAll("[data-hero-reveal]");
-          if (details.length > 0) {
-            gsap.from(details, {
-              y: MOTION_OFFSET.riseSm,
-              opacity: 0,
-              duration: MOTION_DURATION.base,
-              ease: MOTION_EASE.expo,
-              stagger: MOTION_STAGGER.base,
-              delay: 0.14,
-              clearProps: "transform,opacity",
-            });
+            const details = section.querySelectorAll("[data-hero-reveal]");
+            if (details.length > 0) {
+              gsap.from(details, {
+                y: MOTION_OFFSET.riseSm,
+                opacity: 0,
+                duration: MOTION_DURATION.base,
+                ease: MOTION_EASE.expo,
+                stagger: MOTION_STAGGER.base,
+                delay: 0.12,
+                clearProps: "transform,opacity",
+              });
+            }
+          };
+
+          let preloaderActive = false;
+          try {
+            preloaderActive = !window.sessionStorage.getItem(
+              "ag_index_preloader_seen"
+            );
+          } catch {
+            preloaderActive = false;
           }
+
+          if (preloaderActive) {
+            const onDone = () => {
+              window.removeEventListener("ag:preloader-done", onDone);
+              playEntrance();
+            };
+            window.addEventListener("ag:preloader-done", onDone);
+            return () => {
+              cancelled = true;
+              window.removeEventListener("ag:preloader-done", onDone);
+              split?.revert();
+            };
+          }
+
+          playEntrance();
 
           return () => {
             cancelled = true;

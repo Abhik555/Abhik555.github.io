@@ -188,7 +188,7 @@ export function ContactView() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     aria-invalid={Boolean(errorMsg && !name.trim())}
-                    className="w-full min-h-11 px-4 rounded-xl border border-[var(--paper-border)] bg-[var(--paper-elevated)] text-[var(--paper-fg)]"
+                    className="w-full min-h-11 px-4 rounded-xl border border-[var(--paper-border)] bg-[var(--paper-elevated)] text-base text-[var(--paper-fg)]"
                   />
                 </div>
 
@@ -207,7 +207,7 @@ export function ContactView() {
                     value={senderEmail}
                     onChange={(e) => setSenderEmail(e.target.value)}
                     aria-invalid={Boolean(errorMsg && !senderEmail.trim())}
-                    className="w-full min-h-11 px-4 rounded-xl border border-[var(--paper-border)] bg-[var(--paper-elevated)] text-[var(--paper-fg)]"
+                    className="w-full min-h-11 px-4 rounded-xl border border-[var(--paper-border)] bg-[var(--paper-elevated)] text-base text-[var(--paper-fg)]"
                   />
                 </div>
 

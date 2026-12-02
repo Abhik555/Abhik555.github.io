@@ -109,6 +109,7 @@ export function GradientFieldCanvas() {
     };
 
     const onMove = (e: PointerEvent) => {
+      if (document.hidden) return;
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       pointer.tx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));

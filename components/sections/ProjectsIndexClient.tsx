@@ -157,6 +157,20 @@ export function ProjectsIndexClient({ projects }: ProjectsIndexClientProps) {
       </div>
 
       {/* Project rows */}
+      {visibleProjects.length === 0 ? (
+        <div className="py-14 flex flex-col items-start gap-4 border-b border-[var(--ink-border)]">
+          <p className="text-base text-[var(--ink-muted)]">
+            No entries match the selected category.
+          </p>
+          <button
+            type="button"
+            onClick={() => handleFilter("All")}
+            className="min-h-11 px-4 rounded-full border border-[var(--ink-border)] text-sm font-medium hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+          >
+            Show all entries
+          </button>
+        </div>
+      ) : (
       <div className="divide-y divide-[var(--ink-border)]">
         {visibleProjects.map((project) => {
           const isHovered = hoveredSlug === project.slug;
@@ -207,7 +221,7 @@ export function ProjectsIndexClient({ projects }: ProjectsIndexClientProps) {
                       aria-hidden="true"
                     />
                   </TransitionLink>
-                  <p className="mt-2 text-sm text-[var(--ink-muted)] max-w-[52ch]">
+                  <p className="mt-2 text-base text-[var(--ink-muted)] max-w-[52ch] leading-relaxed">
                     {project.summary}
                   </p>
                 </div>
@@ -288,6 +302,7 @@ export function ProjectsIndexClient({ projects }: ProjectsIndexClientProps) {
           );
         })}
       </div>
+      )}
 
       {/* Fine-pointer floating cover preview */}
       {isFine && !reducedMotion && hoveredProject && (

@@ -14,7 +14,19 @@ export function CopyEmailButton({ email, className }: CopyEmailButtonProps) {
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(email);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(email);
+      } else {
+        const input = document.createElement("textarea");
+        input.value = email;
+        input.setAttribute("readonly", "");
+        input.style.position = "absolute";
+        input.style.left = "-9999px";
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand("copy");
+        document.body.removeChild(input);
+      }
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
     } catch {

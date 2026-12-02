@@ -47,6 +47,7 @@ export function Preloader() {
     if (!overlay) {
       start();
       setDismissed(true);
+      window.dispatchEvent(new CustomEvent("ag:preloader-done"));
       return;
     }
 
@@ -58,6 +59,7 @@ export function Preloader() {
       onComplete: () => {
         start();
         setDismissed(true);
+        window.dispatchEvent(new CustomEvent("ag:preloader-done"));
       },
     });
   }, [start]);

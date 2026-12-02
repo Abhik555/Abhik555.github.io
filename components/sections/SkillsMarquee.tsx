@@ -52,6 +52,10 @@ export function SkillsMarquee() {
             trigger: section,
             start: "top bottom",
             end: "bottom top",
+            onEnter: () => loop.play(),
+            onEnterBack: () => loop.play(),
+            onLeave: () => loop.pause(),
+            onLeaveBack: () => loop.pause(),
             onUpdate: (self) => {
               const velocity = self.getVelocity();
               const clampedSkew = gsap.utils.clamp(-4, 4, velocity / 420);
