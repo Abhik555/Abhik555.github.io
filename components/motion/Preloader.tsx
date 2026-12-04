@@ -144,18 +144,18 @@ export function Preloader() {
     <div
       ref={overlayRef}
       role="status"
-      aria-label="Initializing portfolio index"
+      aria-label="Initializing portfolio"
       className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-[var(--ink)]/94 backdrop-blur-md text-[var(--ink-fg)]"
     >
-      <div ref={windowRef} className="w-full max-w-2xl">
+      <div ref={windowRef} className="w-full max-w-[46rem]">
         <CliAsciiWindow
           variant="abhik"
-          windowTitle="abhik@index :: init"
+          windowTitle="abhik@portfolio :: init"
           badgeText={`EPOCH ${pctStr}/100`}
           eyebrowLine="Welcome to Abhik Ghosh's Portfolio"
           subtitleLine={`${SITE_CONFIG.roleLine} · AI/ML & Full-Stack CLI`}
           statusLine={`Session active as user: ${SITE_CONFIG.handle}`}
-          branchLine="~/portfolio-index [⎇ main]"
+          branchLine="~/abhik [⎇ main]"
           promptCommand={`boot --weights-epoch ${pctStr} --env production`}
           progressPct={progress}
           headerAction={

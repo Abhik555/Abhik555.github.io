@@ -227,14 +227,7 @@ export function HomeHero() {
     >
       <GradientFieldCanvas mode={fieldMode} pulseSignal={pulseSignal} />
 
-      <div className="container-grid relative z-10 flex items-center justify-between gap-4 text-xs font-mono-tabular tracking-[0.14em] uppercase text-[var(--ink-muted)]">
-        <span className="inline-flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="w-2 h-2 rounded-full bg-[var(--accent)]"
-          />
-          <span>Portfolio Index</span>
-        </span>
+      <div className="container-grid relative z-10 flex items-center justify-end gap-4 text-xs font-mono-tabular tracking-[0.14em] uppercase text-[var(--ink-muted)]">
         <span className="text-right">{SITE_CONFIG.gradLine}</span>
       </div>
 

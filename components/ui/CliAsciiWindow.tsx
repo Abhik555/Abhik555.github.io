@@ -3,23 +3,189 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-const ABHIK_BANNER = [
-  " █████╗ ██████╗ ██╗  ██╗██╗██╗  ██╗",
-  "██╔══██╗██╔══██╗██║  ██║██║██║ ██╔╝",
-  "███████║██████╔╝███████║██║█████╔╝ ",
-  "██╔══██║██╔══██╗██╔══██║██║██╔═██╗ ",
-  "██║  ██║██████╔╝██║  ██║██║██║  ██╗",
-  "╚═╝  ╚═╝╚═════╝ ╚═╝  ╚═╝╚═╝╚═╝  ╚═╝",
-].join("\n");
+export type CliAsciiVariant =
+  | "abhik"
+  | "home"
+  | "projects"
+  | "project"
+  | "experience"
+  | "about"
+  | "contact";
 
-const INDEX_BANNER = [
-  "██╗███╗   ██╗██████╗ ███████╗██╗  ██╗",
-  "██║████╗  ██║██╔══██╗██╔════╝╚██╗██╔╝",
-  "██║██╔██╗ ██║██║  ██║█████╗   ╚███╔╝ ",
-  "██║██║╚██╗██║██║  ██║██╔══╝   ██╔██╗ ",
-  "██║██║ ╚████║██████╔╝███████╗██╔╝ ██╗",
-  "╚═╝╚═╝  ╚═══╝╚═════╝ ╚══════╝╚═╝  ╚═╝",
-].join("\n");
+const GLYPH_HEIGHT = 6;
+
+const ANSI_SHADOW_GLYPHS: Record<string, readonly string[]> = {
+  A: [
+    " █████╗ ",
+    "██╔══██╗",
+    "███████║",
+    "██╔══██║",
+    "██║  ██║",
+    "╚═╝  ╚═╝",
+  ],
+  B: [
+    "██████╗ ",
+    "██╔══██╗",
+    "██████╔╝",
+    "██╔══██╗",
+    "██████╔╝",
+    "╚═════╝ ",
+  ],
+  C: [
+    " ██████╗",
+    "██╔════╝",
+    "██║     ",
+    "██║     ",
+    "╚██████╗",
+    " ╚═════╝",
+  ],
+  E: [
+    "███████╗",
+    "██╔════╝",
+    "█████╗  ",
+    "██╔══╝  ",
+    "███████╗",
+    "╚══════╝",
+  ],
+  H: [
+    "██╗  ██╗",
+    "██║  ██║",
+    "███████║",
+    "██╔══██║",
+    "██║  ██║",
+    "╚═╝  ╚═╝",
+  ],
+  I: [
+    "██╗",
+    "██║",
+    "██║",
+    "██║",
+    "██║",
+    "╚═╝",
+  ],
+  J: [
+    "     ██╗",
+    "     ██║",
+    "     ██║",
+    "██╗  ██║",
+    "╚█████╔╝",
+    " ╚════╝ ",
+  ],
+  K: [
+    "██╗  ██╗",
+    "██║ ██╔╝",
+    "█████╔╝ ",
+    "██╔═██╗ ",
+    "██║  ██╗",
+    "╚═╝  ╚═╝",
+  ],
+  M: [
+    "███╗   ███╗",
+    "████╗ ████║",
+    "██╔████╔██║",
+    "██║╚██╔╝██║",
+    "██║ ╚═╝ ██║",
+    "╚═╝     ╚═╝",
+  ],
+  N: [
+    "███╗   ██╗",
+    "████╗  ██║",
+    "██╔██╗ ██║",
+    "██║╚██╗██║",
+    "██║ ╚████║",
+    "╚═╝  ╚═══╝",
+  ],
+  O: [
+    " ██████╗ ",
+    "██╔═══██╗",
+    "██║   ██║",
+    "██║   ██║",
+    "╚██████╔╝",
+    " ╚═════╝ ",
+  ],
+  P: [
+    "██████╗ ",
+    "██╔══██╗",
+    "██████╔╝",
+    "██╔═══╝ ",
+    "██║     ",
+    "╚═╝     ",
+  ],
+  R: [
+    "██████╗ ",
+    "██╔══██╗",
+    "██████╔╝",
+    "██╔══██╗",
+    "██║  ██║",
+    "╚═╝  ╚═╝",
+  ],
+  S: [
+    "███████╗",
+    "██╔════╝",
+    "███████╗",
+    "╚════██║",
+    "███████║",
+    "╚══════╝",
+  ],
+  T: [
+    "████████╗",
+    "╚══██╔══╝",
+    "   ██║   ",
+    "   ██║   ",
+    "   ██║   ",
+    "   ╚═╝   ",
+  ],
+  U: [
+    "██╗   ██╗",
+    "██║   ██║",
+    "██║   ██║",
+    "██║   ██║",
+    "╚██████╔╝",
+    " ╚═════╝ ",
+  ],
+  X: [
+    "██╗  ██╗",
+    "╚██╗██╔╝",
+    " ╚███╔╝ ",
+    " ██╔██╗ ",
+    "██╔╝ ██╗",
+    "╚═╝  ╚═╝",
+  ],
+};
+
+function buildAsciiBanner(word: string): string {
+  const letters = word.toUpperCase().split("");
+  const rows: string[] = [];
+  for (let row = 0; row < GLYPH_HEIGHT; row++) {
+    rows.push(
+      letters
+        .map((ch) => ANSI_SHADOW_GLYPHS[ch]?.[row] ?? "")
+        .join(" ")
+    );
+  }
+  return rows.join("\n");
+}
+
+const ASCII_BANNERS: Record<CliAsciiVariant, string> = {
+  abhik: buildAsciiBanner("ABHIK"),
+  home: buildAsciiBanner("HOME"),
+  projects: buildAsciiBanner("PROJECTS"),
+  project: buildAsciiBanner("PROJECT"),
+  experience: buildAsciiBanner("EXPERIENCE"),
+  about: buildAsciiBanner("ABOUT"),
+  contact: buildAsciiBanner("CONTACT"),
+};
+
+function getBannerSizeClass(banner: string): string {
+  const maxWidth = Math.max(
+    ...banner.split("\n").map((line) => line.length)
+  );
+  if (maxWidth > 76) return "text-[3.2px] sm:text-[5.8px]";
+  if (maxWidth > 68) return "text-[3.8px] sm:text-[6.8px]";
+  if (maxWidth > 52) return "text-[4.2px] sm:text-[7.2px]";
+  if (maxWidth > 40) return "text-[5.8px] sm:text-[9.5px]";
+  return "text-[7px] sm:text-[11px]";
+}
 
 const PIXEL_MASCOT = [
   "    ▄▄████▄▄    ",
@@ -31,7 +197,7 @@ const PIXEL_MASCOT = [
 ].join("\n");
 
 interface CliAsciiWindowProps {
-  variant: "abhik" | "index";
+  variant: CliAsciiVariant;
   windowTitle: string;
   badgeText: string;
   eyebrowLine: string;
@@ -61,12 +227,13 @@ export function CliAsciiWindow({
   headerAction,
   className,
 }: CliAsciiWindowProps) {
-  const banner = variant === "abhik" ? ABHIK_BANNER : INDEX_BANNER;
+  const banner = ASCII_BANNERS[variant];
+  const bannerSizeClass = getBannerSizeClass(banner);
 
   return (
     <div
       className={cn(
-        "w-full max-w-2xl rounded-lg border border-[var(--ink-border)] bg-[var(--ink)] text-[var(--ink-fg)] shadow-2xl overflow-hidden font-mono-tabular",
+        "w-full max-w-[46rem] rounded-lg border border-[var(--ink-border)] bg-[var(--ink)] text-[var(--ink-fg)] shadow-2xl overflow-hidden font-mono-tabular",
         className
       )}
     >
@@ -119,7 +286,10 @@ export function CliAsciiWindow({
               <p className="text-xs text-[var(--ink-muted)]">{eyebrowLine}</p>
               <pre
                 aria-hidden="true"
-                className="text-[8px] sm:text-[11px] leading-[1.1] text-[var(--accent)] whitespace-pre select-none"
+                className={cn(
+                  bannerSizeClass,
+                  "leading-[1.15] tracking-normal text-[var(--accent)] whitespace-pre select-none"
+                )}
               >
                 {banner}
               </pre>

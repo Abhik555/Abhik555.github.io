@@ -18,7 +18,10 @@ import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 import { SITE_CONFIG } from "@/content/site";
 import { useScroll } from "@/components/motion/ScrollProvider";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { CliAsciiWindow } from "@/components/ui/CliAsciiWindow";
+import {
+  CliAsciiWindow,
+  type CliAsciiVariant,
+} from "@/components/ui/CliAsciiWindow";
 
 interface FlipPayload {
   slug: string;
@@ -44,15 +47,106 @@ export function usePageTransition() {
   return useContext(TransitionContext);
 }
 
+interface CurtainConfig {
+  variant: CliAsciiVariant;
+  windowTitle: string;
+  badgeText: string;
+  eyebrowLine: string;
+  subtitleLine: string;
+  statusLine: string;
+  branchLine: string;
+  promptCommand: string;
+}
+
 function resolveRouteLabel(href: string): { index: string; label: string } {
   const clean = href.split("?")[0].split("#")[0];
   if (SITE_CONFIG.routeTitles[clean]) {
     return SITE_CONFIG.routeTitles[clean];
   }
   if (clean.startsWith("/projects/")) {
-    return { index: "CASE", label: "Entry" };
+    return { index: "CASE", label: "Project" };
   }
-  return { index: "00", label: "Index" };
+  return { index: "00", label: "Home" };
+}
+
+function resolveCurtainConfig(
+  targetPath: string,
+  meta: { index: string; label: string }
+): CurtainConfig {
+  const clean = targetPath.split("?")[0].split("#")[0] || "/";
+
+  if (clean.startsWith("/projects/")) {
+    const slug = clean.slice("/projects/".length).split("/")[0] || "entry";
+    return {
+      variant: "project",
+      windowTitle: "abhik@project :: loader",
+      badgeText: `CASE ${meta.index}`,
+      eyebrowLine: "Case Study · Architecture & Impact",
+      subtitleLine: `Loading ${meta.label} system breakdown & benchmarks`,
+      statusLine: `Mounting case study: ${meta.label}`,
+      branchLine: `~/abhik/projects/${slug} [⎇ main]`,
+      promptCommand: `open --case "${slug}" --idx ${meta.index}`,
+    };
+  }
+
+  switch (clean) {
+    case "/projects":
+      return {
+        variant: "projects",
+        windowTitle: "abhik@projects :: loader",
+        badgeText: `MODULE ${meta.index}`,
+        eyebrowLine: "Selected Systems · 001–004",
+        subtitleLine: "Loading case study archive & interactive shader covers",
+        statusLine: "Mounting projects archive",
+        branchLine: "~/abhik/projects [⎇ main]",
+        promptCommand: `mount --category "projects" --idx ${meta.index}`,
+      };
+    case "/experience":
+      return {
+        variant: "experience",
+        windowTitle: "abhik@experience :: loader",
+        badgeText: `MODULE ${meta.index}`,
+        eyebrowLine: "Career Timeline · Roles & Impact",
+        subtitleLine: "Loading engineering roles, internships & delivery logs",
+        statusLine: "Mounting experience timeline",
+        branchLine: "~/abhik/experience [⎇ main]",
+        promptCommand: `mount --category "experience" --idx ${meta.index}`,
+      };
+    case "/about":
+      return {
+        variant: "about",
+        windowTitle: "abhik@about :: loader",
+        badgeText: `MODULE ${meta.index}`,
+        eyebrowLine: "Engineer Profile · Stack & Credentials",
+        subtitleLine: "Loading academic background, stack & certifications",
+        statusLine: "Mounting about profile",
+        branchLine: "~/abhik/about [⎇ main]",
+        promptCommand: `mount --category "about" --idx ${meta.index}`,
+      };
+    case "/contact":
+      return {
+        variant: "contact",
+        windowTitle: "abhik@contact :: loader",
+        badgeText: `MODULE ${meta.index}`,
+        eyebrowLine: "Direct Channels · Availability",
+        subtitleLine: "Establishing direct mail, résumé & contact endpoints",
+        statusLine: "Mounting contact channels",
+        branchLine: "~/abhik/contact [⎇ main]",
+        promptCommand: `mount --category "contact" --idx ${meta.index}`,
+      };
+    case "/":
+    default:
+      return {
+        variant: "home",
+        windowTitle: "abhik@home :: loader",
+        badgeText: `MODULE ${meta.index}`,
+        eyebrowLine: "Overview · Abhik Ghosh",
+        subtitleLine: "Loading hero field, featured systems & overview",
+        statusLine: "Mounting home overview",
+        branchLine: "~/abhik [⎇ main]",
+        promptCommand: `mount --category "home" --idx ${meta.index}`,
+      };
+  }
 }
 
 export function TransitionHost({ children }: { children: ReactNode }) {
@@ -73,10 +167,9 @@ export function TransitionHost({ children }: { children: ReactNode }) {
   const prevPathRef = useRef(pathname);
 
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [curtainMeta, setCurtainMeta] = useState<{
-    index: string;
-    label: string;
-  }>({ index: "00", label: "Index" });
+  const [curtainConfig, setCurtainConfig] = useState<CurtainConfig>(() =>
+    resolveCurtainConfig("/", { index: "00", label: "Home" })
+  );
   const [announcement, setAnnouncement] = useState("");
 
   const consumeFlip = useCallback((slug: string) => {
@@ -120,7 +213,8 @@ export function TransitionHost({ children }: { children: ReactNode }) {
         index: meta?.index ?? resolved.index,
         label: meta?.label ?? resolved.label,
       };
-      setCurtainMeta(nextMeta);
+      const nextCurtain = resolveCurtainConfig(targetPath, nextMeta);
+      setCurtainConfig(nextCurtain);
 
       if (meta?.flip) {
         flipPayloadRef.current = meta.flip;
@@ -171,7 +265,7 @@ export function TransitionHost({ children }: { children: ReactNode }) {
         gsap.to(curtainLabelRef.current, {
           duration: 0.34,
           scrambleText: {
-            text: `exec mount --route "${nextMeta.label.toLowerCase()}" --idx ${nextMeta.index}`,
+            text: nextCurtain.promptCommand,
             chars: "01_/<>-",
             speed: 0.95,
           },
@@ -375,16 +469,16 @@ export function TransitionHost({ children }: { children: ReactNode }) {
           opacity: 0,
         }}
       >
-        <div ref={windowRef} className="w-full max-w-2xl">
+        <div ref={windowRef} className="w-full max-w-[46rem]">
           <CliAsciiWindow
-            variant="index"
-            windowTitle="abhik@index :: loader"
-            badgeText={`MODULE ${curtainMeta.index}`}
-            eyebrowLine="Portfolio Router"
-            subtitleLine={`Preparing ${curtainMeta.label} view & WebGL2 shaders`}
-            statusLine={`Mounting section: ${curtainMeta.label}`}
-            branchLine={`~/portfolio-index/${curtainMeta.label.toLowerCase()} [⎇ main]`}
-            promptCommand={`exec mount --route "${curtainMeta.label.toLowerCase()}" --idx ${curtainMeta.index}`}
+            variant={curtainConfig.variant}
+            windowTitle={curtainConfig.windowTitle}
+            badgeText={curtainConfig.badgeText}
+            eyebrowLine={curtainConfig.eyebrowLine}
+            subtitleLine={curtainConfig.subtitleLine}
+            statusLine={curtainConfig.statusLine}
+            branchLine={curtainConfig.branchLine}
+            promptCommand={curtainConfig.promptCommand}
             progressBarRef={curtainBarRef}
             commandTextRef={curtainLabelRef}
           />
