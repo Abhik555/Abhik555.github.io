@@ -10,6 +10,7 @@ export type CliAsciiVariant =
   | "project"
   | "experience"
   | "about"
+  | "certifications"
   | "contact";
 
 const GLYPH_HEIGHT = 6;
@@ -173,6 +174,7 @@ const ASCII_BANNERS: Record<CliAsciiVariant, string> = {
   project: buildAsciiBanner("PROJECT"),
   experience: buildAsciiBanner("EXPERIENCE"),
   about: buildAsciiBanner("ABOUT"),
+  certifications: buildAsciiBanner("CERTS"),
   contact: buildAsciiBanner("CONTACT"),
 };
 
@@ -196,6 +198,13 @@ const PIXEL_MASCOT = [
   "    ▀▀▀▀▀▀▀▀    ",
 ].join("\n");
 
+export interface CliBootLog {
+  step: string;
+  detail: string;
+  done: boolean;
+  active?: boolean;
+}
+
 interface CliAsciiWindowProps {
   variant: CliAsciiVariant;
   windowTitle: string;
@@ -205,6 +214,8 @@ interface CliAsciiWindowProps {
   statusLine: string;
   branchLine: string;
   promptCommand: string;
+  bootLogs?: CliBootLog[];
+  bannerRef?: React.RefObject<HTMLPreElement | null>;
   progressBarRef?: React.RefObject<HTMLDivElement | null>;
   commandTextRef?: React.RefObject<HTMLSpanElement | null>;
   progressPct?: number;
@@ -221,6 +232,8 @@ export function CliAsciiWindow({
   statusLine,
   branchLine,
   promptCommand,
+  bootLogs,
+  bannerRef,
   progressBarRef,
   commandTextRef,
   progressPct,
@@ -285,6 +298,7 @@ export function CliAsciiWindow({
             <div className="min-w-0 space-y-2">
               <p className="text-xs text-[var(--ink-muted)]">{eyebrowLine}</p>
               <pre
+                ref={bannerRef}
                 aria-hidden="true"
                 className={cn(
                   bannerSizeClass,
@@ -316,6 +330,42 @@ export function CliAsciiWindow({
           </div>
           <div className="text-[var(--ink-muted)] pl-4">{branchLine}</div>
         </div>
+
+        {bootLogs && bootLogs.length > 0 ? (
+          <div className="rounded-md border border-[var(--ink-border)]/80 bg-[var(--ink-elevated)]/45 px-3 py-2.5 space-y-1 text-xs">
+            {bootLogs.map((entry) => (
+              <div
+                key={entry.step}
+                className={cn(
+                  "flex items-center justify-between gap-3 transition-opacity duration-150",
+                  entry.done || entry.active ? "opacity-100" : "opacity-40"
+                )}
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "shrink-0",
+                      entry.done
+                        ? "text-[var(--accent)]"
+                        : entry.active
+                          ? "text-[var(--ink-fg)]"
+                          : "text-[var(--ink-muted)]"
+                    )}
+                  >
+                    {entry.done ? "[ok]" : entry.active ? "[..]" : "[  ]"}
+                  </span>
+                  <span className="text-[var(--ink-muted)] shrink-0">
+                    {entry.step}
+                  </span>
+                  <span className="truncate text-[var(--ink-fg)]/90">
+                    {entry.detail}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : null}
 
         {/* Bordered Command Prompt Input + Progress Bar */}
         <div className="rounded-md border border-[var(--ink-border)] bg-[var(--ink-elevated)] p-3 space-y-2.5">

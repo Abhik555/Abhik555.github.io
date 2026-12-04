@@ -34,7 +34,8 @@ export const SITE_CONFIG = {
     { index: "01", label: "Projects", href: "/projects" },
     { index: "02", label: "Experience", href: "/experience" },
     { index: "03", label: "About", href: "/about" },
-    { index: "04", label: "Contact", href: "/contact" },
+    { index: "04", label: "Certifications", href: "/certifications" },
+    { index: "05", label: "Contact", href: "/contact" },
   ] satisfies NavItem[],
   socials: [
     { id: "linkedin", label: "LinkedIn", href: "TODO" },
@@ -42,10 +43,11 @@ export const SITE_CONFIG = {
     { id: "leetcode", label: "LeetCode", href: "TODO" },
   ] satisfies SocialLink[],
   routeTitles: {
-    "/": { index: "00", label: "Index" },
+    "/": { index: "00", label: "Home" },
     "/projects": { index: "01", label: "Projects" },
     "/experience": { index: "02", label: "Experience" },
     "/about": { index: "03", label: "About" },
-    "/contact": { index: "04", label: "Contact" },
+    "/certifications": { index: "04", label: "Certifications" },
+    "/contact": { index: "05", label: "Contact" },
   } as Record<string, { index: string; label: string }>,
 } as const;

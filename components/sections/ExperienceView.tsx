@@ -6,7 +6,6 @@ import { ArrowUpRight } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { MOTION_EASE } from "@/lib/motion";
 import { EXPERIENCE_ENTRIES } from "@/content/experience";
-import { CERTIFICATIONS } from "@/content/certifications";
 import { PROFILE_CONTENT } from "@/content/profile";
 import { SITE_CONFIG } from "@/content/site";
 import { MagneticButton } from "@/components/ui/MagneticButton";
@@ -84,8 +83,8 @@ export function ExperienceView() {
               Experience
             </h1>
             <p className="mt-4 text-base sm:text-lg text-[var(--ink-muted)] max-w-[58ch] leading-relaxed">
-              Industry engineering, applied AI internship work, undergraduate
-              academic standing, and verified certifications.
+              Industry engineering, applied AI internship work, and
+              undergraduate academic standing.
             </p>
           </div>
 
@@ -216,7 +215,7 @@ export function ExperienceView() {
       <section
         aria-labelledby="achievements-heading"
         data-shader-surface="ink"
-        className="surface-ink-stage py-16 sm:py-24 border-b border-[var(--ink-border)]"
+        className="surface-ink-stage py-16 sm:py-24"
       >
         <div className="container-grid">
           <h2
@@ -250,51 +249,6 @@ export function ExperienceView() {
                   </p>
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Certifications */}
-      <section
-        aria-labelledby="certifications-heading"
-        data-shader-surface="paper"
-        className="surface-paper-stage py-16 sm:py-24"
-      >
-        <div className="container-grid">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <h2
-              id="certifications-heading"
-              className="font-display text-2xl sm:text-4xl font-bold tracking-tight"
-            >
-              Certifications
-            </h2>
-            <span className="font-mono-tabular text-xs uppercase tracking-[0.14em] text-[var(--paper-muted)]">
-              NEWEST FIRST · {String(CERTIFICATIONS.length).padStart(2, "0")} VERIFIED
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {CERTIFICATIONS.map((cert) => (
-              <article
-                key={cert.id}
-                className="group rounded-2xl border border-[var(--paper-border)] bg-[var(--paper)] transition-colors duration-200 hover:border-[var(--surface-accent)]"
-              >
-                <div className="p-6 flex flex-col justify-between gap-5 h-full transition-transform duration-200 group-hover:-translate-y-0.5">
-                  <div className="flex items-center justify-between font-mono-tabular text-xs text-[var(--paper-muted)]">
-                    <span className="text-[var(--surface-accent)]">{cert.index}</span>
-                    <span>{cert.date}</span>
-                  </div>
-
-                  <h3 className="font-display text-lg sm:text-xl font-semibold tracking-tight leading-snug">
-                    {cert.title}
-                  </h3>
-
-                  <div className="pt-3 border-t border-[var(--paper-border)] text-sm font-medium text-[var(--paper-muted)] group-hover:text-[var(--paper-fg)] transition-colors">
-                    {cert.issuer}
-                  </div>
-                </div>
-              </article>
             ))}
           </div>
         </div>

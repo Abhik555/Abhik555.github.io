@@ -118,10 +118,21 @@ function resolveCurtainConfig(
         windowTitle: "abhik@about :: loader",
         badgeText: `MODULE ${meta.index}`,
         eyebrowLine: "Engineer Profile · Stack & Credentials",
-        subtitleLine: "Loading academic background, stack & certifications",
+        subtitleLine: "Loading academic background, stack & education",
         statusLine: "Mounting about profile",
         branchLine: "~/abhik/about [⎇ main]",
         promptCommand: `mount --category "about" --idx ${meta.index}`,
+      };
+    case "/certifications":
+      return {
+        variant: "certifications",
+        windowTitle: "abhik@certifications :: loader",
+        badgeText: `MODULE ${meta.index}`,
+        eyebrowLine: "Verified Credentials · 01–11",
+        subtitleLine: "Loading cloud, generative AI, systems & software certificates",
+        statusLine: "Mounting certifications ledger",
+        branchLine: "~/abhik/certifications [⎇ main]",
+        promptCommand: `mount --category "certifications" --idx ${meta.index}`,
       };
     case "/contact":
       return {

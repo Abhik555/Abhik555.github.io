@@ -204,7 +204,7 @@ export function AboutView({ hasPortrait }: AboutViewProps) {
             <MagneticButton
               href="/contact"
               variant="primary"
-              transitionIndex="04"
+              transitionIndex="05"
               transitionLabel="Contact"
             >
               <span>Say hello</span>

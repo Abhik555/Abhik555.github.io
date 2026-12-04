@@ -282,7 +282,7 @@ export function HomeHero() {
             <MagneticButton
               href="/contact"
               variant="secondary"
-              transitionIndex="04"
+              transitionIndex="05"
               transitionLabel="Contact"
             >
               <span>Say hello</span>

@@ -55,6 +55,7 @@ const ALL_AUTOCOMPLETE = [
   "goto projects",
   "goto experience",
   "goto about",
+  "goto certifications",
   "goto contact",
   "clear",
 ];

@@ -64,7 +64,7 @@ export function ContactCta() {
             id="contact-cta-heading"
             className="font-mono-tabular text-xs uppercase tracking-[0.14em] text-[var(--surface-accent)]"
           >
-            04 · CONTACT
+            05 · CONTACT
           </h2>
           <p className="text-sm text-[var(--paper-muted)]">
             {SITE_CONFIG.availabilityLine}
@@ -85,7 +85,7 @@ export function ContactCta() {
 
           <TransitionLink
             href="/contact"
-            transitionIndex="04"
+            transitionIndex="05"
             transitionLabel="Contact"
             data-cursor="link"
             className="group inline-flex items-center gap-2 min-h-11 px-4 rounded-[3px] bg-[var(--ink)] text-[var(--ink-fg)] font-mono-tabular text-xs sm:text-sm font-medium hover:bg-[var(--surface-accent)] hover:text-[var(--ink)] transition-colors"

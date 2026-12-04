@@ -6,7 +6,14 @@ const LAST_MODIFIED = "2026-12-02";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = SITE_CONFIG.domain.replace(/\/$/, "");
-  const staticRoutes = ["", "/projects", "/experience", "/about", "/contact"];
+  const staticRoutes = [
+    "",
+    "/projects",
+    "/experience",
+    "/about",
+    "/certifications",
+    "/contact",
+  ];
 
   return [
     ...staticRoutes.map((route) => ({

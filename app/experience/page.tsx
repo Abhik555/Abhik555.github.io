@@ -4,7 +4,7 @@ import { ExperienceView } from "@/components/sections/ExperienceView";
 export const metadata: Metadata = {
   title: "Experience",
   description:
-    "Work experience, AI internship, B.Tech CSE (AI) education, academic achievements, and certifications of Abhik Ghosh.",
+    "Work experience, AI internship, B.Tech CSE (AI) education, and academic achievements of Abhik Ghosh.",
   alternates: { canonical: "/experience" },
 };
 
