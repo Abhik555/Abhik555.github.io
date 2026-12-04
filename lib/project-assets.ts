@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { SITE_CONFIG } from "@/content/site";
 
 const IMAGE_EXTENSIONS = [".avif", ".webp", ".png", ".jpg", ".jpeg"];
 
@@ -32,7 +33,6 @@ export function hasPublicPortrait(): boolean {
 }
 
 export function hasResumePdf(): boolean {
-  return fs.existsSync(
-    path.join(process.cwd(), "public", "Abhik_Ghosh_Resume.pdf")
-  );
+  const relativePath = SITE_CONFIG.resumeHref.replace(/^\/+/, "");
+  return fs.existsSync(path.join(process.cwd(), "public", relativePath));
 }

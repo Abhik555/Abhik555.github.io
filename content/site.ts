@@ -23,7 +23,7 @@ export const SITE_CONFIG = {
   availabilityLine:
     "Open to full-time roles in AI/ML and full-stack engineering.",
   email: "abhik555@hotmail.com",
-  resumeHref: "/Abhik_Ghosh_Resume.pdf",
+  resumeHref: "/resume.pdf",
   locationLabel: "TODO", // e.g., "Bengaluru, India"
   timeZone: "Asia/Kolkata",
   domain: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
